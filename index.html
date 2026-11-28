@@ -2,7 +2,9 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pellemand mod Robotterne</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤖</text></svg>">
@@ -84,6 +86,41 @@ canvas{display:block}
 #dlgText{font-size:20px;font-weight:800;line-height:1.4;margin:10px 0 12px}
 .dlgKeys{display:flex;gap:22px;flex-wrap:wrap;font-weight:800;font-size:16px}
 .dlgKeys b{color:var(--gold)}
+/* --- touch / mobile --- */
+canvas{touch-action:none}
+body.touch .deskOnly{display:none!important}
+body:not(.touch) .touchOnly{display:none!important}
+.dlgBtn{background:none;border:0;color:#fff;font:inherit;padding:0;cursor:pointer}
+body.touch #dlg .dlgCard{pointer-events:auto}
+body.touch .dlgBtn{background:var(--gold);color:var(--ink);padding:10px 20px;border-radius:14px;font-size:18px;font-weight:900;box-shadow:0 4px 0 #b88600}
+body.touch .dlgBtn b{color:var(--ink)}
+body.touch #dlgQwrap{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+body.touch #dlgQwrap b{color:#fff}
+#touchUI{position:fixed;inset:0;z-index:3;pointer-events:none}
+#touchUI .tbtn{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(20,24,58,.45);color:#fff;font-size:30px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:0}
+#touchUI .tbtn small{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;margin-top:3px}
+#touchUI .tbtn.on{background:rgba(124,255,79,.5);transform:scale(.94)}
+#tFire{right:22px;bottom:26px;width:104px;height:104px}
+#tFire span{font-size:40px}
+#tJump{right:142px;bottom:20px;width:76px;height:76px}
+#tCar{right:34px;bottom:148px;width:70px;height:70px;display:none}
+#tWeapon{right:134px;bottom:110px;width:58px;height:58px;font-size:26px}
+#tPause{right:10px;top:10px;width:46px;height:46px;font-size:18px}
+#joyBase{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.4);display:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.6)}
+#joyHint{position:absolute;left:28px;bottom:34px;font-weight:900;font-size:14px;background:rgba(20,24,58,.55);border:2px dashed rgba(255,255,255,.5);border-radius:18px;padding:16px 18px;text-align:center}
+body.touch #weapons,body.touch #hint{display:none}
+body.touch #radar{top:82px;bottom:auto;left:12px;width:120px;height:120px}
+body.touch #powers{bottom:auto;top:208px;left:12px}
+body.touch #topright{right:66px}
+body.touch #obj{bottom:12px;max-width:44vw;font-size:14px}
+body.touch #tip{bottom:auto;top:30%}
+body.touch #speedo{bottom:56px;font-size:22px}
+body.touch #carPrompt{top:auto;bottom:150px}
+#rotate{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(10,12,40,.95);font-size:22px;font-weight:900;text-align:center;padding:24px}
+#rotate .big{font-size:64px}
+@media (orientation:portrait){ body.touch.playing #rotate{display:flex} }
 .linkbtn{background:none;border:0;color:#fff;opacity:.75;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}
 #hint{position:absolute;right:16px;bottom:16px;font-size:13px;font-weight:800;opacity:.75;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,0,50,.75) 100%)}
@@ -151,6 +188,33 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
 .item.maxed{opacity:.6}
 #loadErr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1b1f3b;z-index:50;font-size:22px;font-weight:900;text-align:center;padding:20px}
 @media (max-width:700px){.track{width:120px}.slot{min-width:96px}.slot b{font-size:12px}#hint{display:none}}
+/* phones on their side and other short screens (must stay last in the stylesheet) */
+@media (max-height:520px){
+  .panel{padding:3px 9px;border-radius:12px}
+  .track{width:110px;height:13px}
+  #hpText,#coinText{font-size:14px;min-width:40px}
+  #topleft{gap:5px;top:8px;left:10px}
+  #topcenter{top:6px;gap:3px}
+  #waveText{font-size:19px} #leftText{font-size:12px} #timer{font-size:20px}
+  #scoreText{font-size:22px} #recordText{display:none} #topright{top:8px}
+  #annBig{font-size:34px} #annSmall{font-size:14px}
+  #bossName{font-size:13px} #bossWrap .track{height:12px}
+  #combo{font-size:26px}
+  #dlg{padding-bottom:12px} .dlgCard{padding:10px 16px} #dlgText{font-size:15px;margin:6px 0 8px} #dlgIcon{font-size:34px} #dlgName{font-size:19px}
+  .screen{align-items:flex-start;padding:8px}
+  .card{padding:12px 16px;border-radius:20px}
+  #scrMenu .card>div:first-child,#scrOver .card>div:first-child{display:none}
+  h1{font-size:34px;margin:0 0 6px;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)} h2{font-size:28px;margin:0 0 6px}
+  .story{font-size:13px;line-height:1.35;margin-bottom:6px} .btn{font-size:20px;padding:9px 18px 6px}
+  .seg button{font-size:14px;padding:6px 10px} .lbl{font-size:13px}
+  .controls{font-size:12px;padding:8px 12px;margin-top:8px} .tips{font-size:12px} .row{margin:6px 0;gap:8px}
+  .stats{margin:8px 0} .stat b{font-size:24px}
+  .shopTop{font-size:15px;margin-bottom:8px}
+  .shopgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px} .item{padding:8px 10px} .item p{font-size:12px} .item .ico{font-size:26px}
+  body.touch #radar{top:92px;width:104px;height:104px}
+  body.touch #powers{top:202px}
+  body.touch #joyHint{font-size:12px;padding:10px 12px}
+}
 </style>
 </head>
 <body>
@@ -187,8 +251,18 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
 <div id="dlg" class="hidden"><div class="dlgCard">
   <div class="dlgWho"><span id="dlgIcon">🍦</span><div><div id="dlgName" class="tf"></div><div id="dlgTitle"></div></div></div>
   <p id="dlgText"></p>
-  <div class="dlgKeys"><span><kbd>E</kbd> eller klik: <b id="dlgE"></b></span><span id="dlgQwrap"><kbd>Q</kbd>: <b id="dlgQ"></b></span></div>
+  <div class="dlgKeys"><button class="dlgBtn" id="dlgEbtn"><span class="deskOnly"><kbd>E</kbd> eller klik:</span> <b id="dlgE"></b></button><button class="dlgBtn" id="dlgQwrap"><span class="deskOnly"><kbd>Q</kbd>:</span> <b id="dlgQ"></b></button></div>
 </div></div>
+<div id="touchUI" class="hidden">
+  <div id="joyHint">🕹️ Sæt tommelfingeren<br>her for at gå</div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <button class="tbtn" id="tFire"><span id="tFireIco">🎯</span><small id="tFireLbl">SKYD</small></button>
+  <button class="tbtn" id="tJump"><span id="tJumpIco">⬆️</span><small id="tJumpLbl">HOP</small></button>
+  <button class="tbtn" id="tCar"><span>🚗</span><small id="tCarLbl">IND</small></button>
+  <button class="tbtn" id="tWeapon">🟢</button>
+  <button class="tbtn" id="tPause">⏸️</button>
+</div>
+<div id="rotate"><div class="big">📱↔️</div>Vend telefonen på langs<br>for at spille!</div>
 <div id="announce"><div id="annBig" class="tf"></div><div id="annSmall"></div></div>
 
 <!-- START -->
@@ -204,7 +278,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
       <div class="seg" id="diffSeg">
         <button data-d="let">😊 Let</button><button data-d="normal">😎 Normal</button><button data-d="svaer">😈 Svær</button>
       </div>
-      <span class="lbl" style="margin-left:10px">Mus:</span>
+      <span class="lbl deskOnly" style="margin-left:10px">Mus:</span><span class="lbl touchOnly" style="margin-left:10px">Følsomhed:</span>
       <input type="range" id="sens" min="1" max="10" step="1">
     </div>
     <div class="row"><button class="btn" id="btnStory">▶ START HISTORIEN</button><button class="btn blue" id="btnKaos">🤖 ROBOT-KAOS</button></div>
@@ -212,7 +286,15 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
     <div class="tips" style="margin-top:2px">⭐ Historien: missioner der skal klares for at komme videre (gemmes automatisk) · 🤖 Robot-kaos: uendelige bølger af robotter</div>
     <div class="msg" id="menuMsg"></div>
     <div class="rec" id="menuRec">Rekord: 0</div>
-    <div class="controls">
+    <div class="controls touchOnly">
+      <div>🕹️ Venstre tommelfinger: gå (og styr bilen)</div>
+      <div>👆 Træk i højre side: kig rundt</div>
+      <div>🎯 Hold nede for at skyde (og træk for at sigte)</div>
+      <div>⬆️ Hop · 🚗 Ind/ud af bil</div>
+      <div>🔄 Skift våben · ⏸️ Pause</div>
+      <div>📱 Spil med telefonen på langs</div>
+    </div>
+    <div class="controls deskOnly">
       <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gå rundt</div>
       <div>🖱️ Mus: sigt</div>
       <div>🖱️ Venstreklik (hold): skyd</div>
@@ -224,7 +306,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
       <div><kbd>E</kbd> hop ind i en bil 🚗</div>
     </div>
     <div class="tips">💡 Hop på de grønne trampoliner og flyv op på tagene. Der ligger hemmelige mønter deroppe!<br>
-      🚗 Gå hen til en bil og tryk <b>E</b>. Så kan du køre robotterne ned! (Find også isbilen 🍦)<br>
+      🚗 Gå hen til en bil og tryk <b class="deskOnly">E</b><b class="touchOnly">🚗</b>. Så kan du køre robotterne ned! (Find også isbilen 🍦)<br>
       🔧 Mellem bølgerne kan du købe nye våben i værkstedet.</div>
   </div>
 </div>
@@ -291,6 +373,9 @@ function easeOutBack(t){ const c1=1.70158, c3=c1+1; return 1 + c3*Math.pow(t-1,3
 function lerpAngle(a,b,t){ let d=b-a; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; return a + d*Math.min(1,t); }
 const UP = new THREE.Vector3(0,1,0);
 let W = innerWidth, H = innerHeight;
+const IS_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints>0 && !(window.matchMedia && matchMedia('(pointer: fine)').matches));
+if (IS_TOUCH) document.body.classList.add('touch');
+function kTxt(t){ if (!IS_TOUCH || !t) return t; return t.replace(/(t|T)ryk E\b/g,'$1ryk 🚗').replace(/Hold venstre musetast nede/g,'Hold 🎯-knappen nede').replace(/Klik med musen/g,'Tryk på 📯'); }
 const PELLE_FACE = 'data:image/jpeg;base64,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';
 
 // ================= AUDIO =================
@@ -404,7 +489,7 @@ function toggleMusic(){
 
 // ================= RENDERER / SCENE =================
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, IS_TOUCH?1.25:1.75));
 renderer.setSize(W,H);
 renderer.autoClear = false;
 document.body.prepend(renderer.domElement);
@@ -1445,6 +1530,15 @@ function tryFire(){
   _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
   const dist=aimDistance(camera.position,_fwd);
   _aim.copy(camera.position).addScaledVector(_fwd, Math.max(dist,2));
+  if (IS_TOUCH){ // gentle aim assist on phones: snap to a robot close to the crosshair
+    let bestA=0.13, found=false;
+    for (const r of robots){
+      if (r.dead) continue; robotCenter(r,_c); _v.subVectors(_c,camera.position); const d=_v.length(); if (d>60||d<0.5) continue;
+      _v.divideScalar(d); const a=Math.acos(clamp(_v.dot(_fwd),-1,1));
+      if (a<bestA && !lineBlocked(camera.position,_c)){ bestA=a; _c2.copy(_c); found=true; }
+    }
+    if (found) _aim.copy(_c2);
+  }
   const gun=guns[w]; gun.updateMatrixWorld(true);
   _mz.copy(gun.userData.muzzle); gun.localToWorld(_mz); _mz.applyMatrix4(camera.matrixWorld);
   // if muzzle is inside a wall (very close), fire from camera instead
@@ -1496,7 +1590,8 @@ function enterCar(car){
   player.driving=car; removeCollider(car.col);
   car.speed=0; car.steer=0; camYaw=car.yaw; carCamOff=0; car.driver.visible=true; mouseDown=false;
   $('hud').classList.add('driving'); SFX.door(); engineStart();
-  showTip(car.ice ? '🍦 Du kører ISBILEN! Klik med musen for at spille is-melodien!' : '🚗 W = speeder · S = bremse/bak · A/D = drej · E = stig ud', 4500);
+  showTip(car.ice ? '🍦 Du kører ISBILEN! Klik med musen for at spille is-melodien!'
+    : (IS_TOUCH ? '🚗 Styr med venstre tommelfinger · 🛑 = bremse · 📯 = dyt · 🚗 = stig ud' : '🚗 W = speeder · S = bremse/bak · A/D = drej · E = stig ud'), 4500);
 }
 function exitCar(){
   const car=player.driving; if (!car) return;
@@ -1530,10 +1625,11 @@ function updateCar(dt){
   let th=0, st=0;
   if (keys.KeyW||keys.ArrowUp) th+=1; if (keys.KeyS||keys.ArrowDown) th-=1;
   if (keys.KeyA||keys.ArrowLeft) st+=1; if (keys.KeyD||keys.ArrowRight) st-=1;
+  if (touchMove.x||touchMove.y){ th=clamp(-touchMove.y*1.4,-1,1); st=clamp(-touchMove.x*1.3,-1,1); if (Math.abs(th)<0.15) th=0; }
   const hand=!!keys.Space;
   const maxF=(car.ice?20:25)*(1+0.1*(upg.speed||0))*(P.turbo>0?1.3:1);
-  if (th>0) car.speed+=(car.speed<0?40:18)*dt;
-  else if (th<0) car.speed-=(car.speed>0?40:14)*dt;
+  if (th>0) car.speed+=(car.speed<0?40:18)*th*dt;
+  else if (th<0) car.speed-=(car.speed>0?40:14)*(-th)*dt;
   else { car.speed*=Math.exp(-0.9*dt); if (Math.abs(car.speed)<0.25) car.speed=0; }
   if (hand) car.speed*=Math.exp(-2.2*dt);
   car.speed=clamp(car.speed,-9,maxF);
@@ -1610,10 +1706,11 @@ function updatePlayer(dt){
   let ix=0, iz=0;
   if (keys.KeyW||keys.ArrowUp) iz-=1; if (keys.KeyS||keys.ArrowDown) iz+=1;
   if (keys.KeyA||keys.ArrowLeft) ix-=1; if (keys.KeyD||keys.ArrowRight) ix+=1;
-  const len=Math.hypot(ix,iz); if (len>0){ ix/=len; iz/=len; }
+  if (touchMove.x||touchMove.y){ ix=touchMove.x; iz=touchMove.y; }
+  const len=Math.hypot(ix,iz); if (len>1){ ix/=len; iz/=len; }
   const s=Math.sin(P.yaw), c=Math.cos(P.yaw);
   const wx=ix*c+iz*s, wz=-ix*s+iz*c;
-  const sprint = keys.ShiftLeft||keys.ShiftRight;
+  const sprint = keys.ShiftLeft||keys.ShiftRight||(IS_TOUCH && len>0.95);
   const speed = 8.5*(1+0.15*(upg.speed||0))*(sprint?1.45:1)*(P.turbo>0?1.35:1);
   if (P.onGround){ const k=1-Math.exp(-14*dt); P.vel.x+=(wx*speed-P.vel.x)*k; P.vel.z+=(wz*speed-P.vel.z)*k; }
   else if (len>0){ const k=1-Math.exp(-4*dt); P.vel.x+=(wx*speed-P.vel.x)*k; P.vel.z+=(wz*speed-P.vel.z)*k; }
@@ -1828,7 +1925,7 @@ const dlg={open:false,onE:null,onQ:null,hasQ:false,t:0};
 function showDialog(o){
   dlg.open=true; dlg.onE=o.onE||null; dlg.onQ=o.onQ||null; dlg.hasQ=!!o.q; dlg.t=performance.now();
   $('dlgIcon').textContent=o.icon||'💬'; $('dlgName').textContent=o.name||''; $('dlgTitle').textContent=o.title||'';
-  $('dlgText').textContent=o.text||''; $('dlgE').textContent=o.e||'Videre';
+  $('dlgText').textContent=kTxt(o.text||''); $('dlgE').textContent=o.e||'Videre';
   $('dlgQwrap').classList.toggle('hidden',!o.q); $('dlgQ').textContent=o.q||'';
   $('dlg').classList.remove('hidden');
   mouseDown=false; for (const k in keys) keys[k]=false;
@@ -2091,7 +2188,7 @@ function startStory(){
   shopMark.visible=true; story.shop.armed=true;
   if (story.idx<MISSIONS.length){ placeMissionMarker(); announce('PELLEMANDS BY', 'Find '+GIVERS[MISSIONS[story.idx].giver].icon+' på kortet for at starte Mission '+(story.idx+1), 3200); }
   else announce('PELLEMANDS BY', 'Alle missioner er klaret! Kør frit rundt 🏆', 3000);
-  game.events.push({at:3.5, fn:()=>showTip('💡 Kortet nede i venstre hjørne viser, hvor du skal hen. 🔧 = værkstedet', 6000)});
+  game.events.push({at:3.5, fn:()=>showTip('💡 Det runde kort i venstre side viser, hvor du skal hen. 🔧 = værkstedet', 6000)});
 }
 
 // radar / minimap (rotates with Pellemand, like in the big games)
@@ -2142,7 +2239,21 @@ function drawRadar(){
 
 // ================= SCREENS / FLOW =================
 const SCREENS=['scrMenu','scrPause','scrShop','scrOver'];
-function showScreen(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('announce').classList.remove('show'); $('tip').classList.remove('show'); }
+function showScreen(id){
+  SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('announce').classList.remove('show'); $('tip').classList.remove('show');
+  $('touchUI').classList.add('hidden'); document.body.classList.remove('playing'); resetTouch();
+}
+function pauseGame(){
+  if (game.state!=='playing') return;
+  game.state='paused'; for (const k in keys) keys[k]=false; mouseDown=false;
+  showScreen('scrPause'); $('pauseMsg').textContent='';
+}
+function goFullscreen(){
+  const el=document.documentElement;
+  if (document.fullscreenElement || !el.requestFullscreen) return;
+  try{ el.requestFullscreen({navigationUI:'hide'}).then(()=>{ if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(()=>{}); }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden && IS_TOUCH) pauseGame(); });
 function hideScreens(){ SCREENS.forEach(s=>$(s).classList.add('hidden')); }
 let annTimer=null, tipTimer=null;
 function announce(big, small, ms){
@@ -2151,7 +2262,7 @@ function announce(big, small, ms){
   clearTimeout(annTimer); annTimer=setTimeout(()=>a.classList.remove('show'), ms||2400);
 }
 function showTip(txt, ms){
-  const t=$('tip'); t.textContent=txt; t.classList.add('show');
+  const t=$('tip'); t.textContent=kTxt(txt); t.classList.add('show');
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>t.classList.remove('show'), ms||3000);
 }
 function clearWorld(){
@@ -2216,8 +2327,16 @@ function updateRecordLabels(){ $('menuRec').textContent='🏆 Robot-kaos rekord:
 // pointer lock
 let onLockAction=null, lockMsgEl=null;
 function requestLock(action, msgEl){
-  onLockAction=action; lockMsgEl=msgEl||null;
   initAudio(); startMusic();
+  if (IS_TOUCH){
+    // phones/tablets: no mouse capture, just start and show the touch buttons
+    if (action) action();
+    game.state='playing'; hideScreens(); $('hud').classList.remove('hidden');
+    $('touchUI').classList.remove('hidden'); document.body.classList.add('playing');
+    goFullscreen();
+    return;
+  }
+  onLockAction=action; lockMsgEl=msgEl||null;
   try{
     const p=canvas.requestPointerLock();
     if (p && typeof p.catch==='function') p.catch(lockFailed);
@@ -2281,7 +2400,7 @@ addEventListener('keydown', e=>{
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; });
 addEventListener('blur', ()=>{ for (const k in keys) keys[k]=false; mouseDown=false; });
-addEventListener('mousedown', e=>{ if (game.state==='playing' && e.button===0){ if (dlg.open){ closeDialog('e'); return; } if (player.driving) honk(); else mouseDown=true; } });
+addEventListener('mousedown', e=>{ if (IS_TOUCH) return; if (game.state==='playing' && e.button===0){ if (dlg.open){ closeDialog('e'); return; } if (player.driving) honk(); else mouseDown=true; } });
 addEventListener('mouseup', e=>{ if (e.button===0) mouseDown=false; });
 addEventListener('mousemove', e=>{
   if (game.state!=='playing' || dlg.open || document.pointerLockElement!==canvas) return;
@@ -2296,6 +2415,68 @@ addEventListener('resize', ()=>{
   W=innerWidth; H=innerHeight; renderer.setSize(W,H);
   camera.aspect=gunCam.aspect=W/H; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix();
 });
+
+// ================= TOUCH CONTROLS (phones / tablets) =================
+const touchMove={x:0,y:0}; let touchFire=false, joyId=null, joyX=0, joyY=0, lookId=null, lookX=0, lookY=0;
+function resetTouch(){
+  touchMove.x=touchMove.y=0; touchFire=false; joyId=null; lookId=null; keys.Space=false;
+  const jb=$('joyBase'); if (jb) jb.style.display='none';
+  document.querySelectorAll('#touchUI .tbtn.on').forEach(b=>b.classList.remove('on'));
+}
+function inMenu(el){ return !!(el && el.closest && (el.closest('.screen') || el.closest('#dlg'))); }
+function lookBy(dx,dy){
+  const k=sens*4.2;
+  if (player.driving){ carCamOff=clamp(carCamOff-dx*k*1.2,-2.6,2.6); return; }
+  player.yaw-=dx*k; player.pitch=clamp(player.pitch-dy*k,-1.5,1.5);
+  swayX=clamp(swayX+dx*0.0004,-0.04,0.04); swayY=clamp(swayY+dy*0.0004,-0.04,0.04);
+}
+$('dlgEbtn').addEventListener('click', ()=>closeDialog('e'));
+$('dlgQwrap').addEventListener('click', ()=>closeDialog('q'));
+if (IS_TOUCH){
+  addEventListener('touchstart', e=>{
+    if (inMenu(e.target) || game.state!=='playing') return;
+    e.preventDefault();
+    if (dlg.open || (e.target.closest && e.target.closest('.tbtn'))) return;
+    for (const t of e.changedTouches){
+      if (t.clientX < W*0.42 && joyId===null){
+        joyId=t.identifier; joyX=t.clientX; joyY=t.clientY;
+        const jb=$('joyBase'); jb.style.left=joyX+'px'; jb.style.top=joyY+'px'; jb.style.display='block';
+        $('joyKnob').style.transform='translate(0px,0px)'; $('joyHint').style.display='none';
+      } else if (lookId===null){ lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; }
+    }
+  }, {passive:false});
+  addEventListener('touchmove', e=>{
+    if (game.state!=='playing' || inMenu(e.target)) return;
+    e.preventDefault();
+    for (const t of e.changedTouches){
+      if (t.identifier===joyId){
+        let dx=t.clientX-joyX, dy=t.clientY-joyY; const d=Math.hypot(dx,dy), R=55;
+        if (d>R){ dx*=R/d; dy*=R/d; }
+        $('joyKnob').style.transform=`translate(${dx}px,${dy}px)`;
+        if (Math.hypot(dx,dy)/R<0.12){ touchMove.x=0; touchMove.y=0; } else { touchMove.x=dx/R; touchMove.y=dy/R; }
+      } else if (t.identifier===lookId){ lookBy(t.clientX-lookX, t.clientY-lookY); lookX=t.clientX; lookY=t.clientY; }
+    }
+  }, {passive:false});
+  const endT=e=>{ for (const t of e.changedTouches){
+    if (t.identifier===joyId){ joyId=null; touchMove.x=touchMove.y=0; $('joyBase').style.display='none'; }
+    if (t.identifier===lookId) lookId=null; } };
+  addEventListener('touchend', endT); addEventListener('touchcancel', endT);
+  const tbtn=(id, down, up)=>{
+    const el=$(id);
+    el.addEventListener('touchstart', e=>{ e.preventDefault(); e.stopPropagation(); initAudio(); if (game.state!=='playing' || dlg.open) return; el.classList.add('on'); down(e); }, {passive:false});
+    const u=e=>{ e.preventDefault(); el.classList.remove('on'); if (up) up(e); };
+    el.addEventListener('touchend', u, {passive:false}); el.addEventListener('touchcancel', u, {passive:false});
+  };
+  tbtn('tFire', e=>{
+    if (player.driving){ honk(); return; }
+    touchFire=true;
+    if (lookId===null){ const t=e.changedTouches[0]; lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; }
+  }, ()=>{ touchFire=false; });
+  tbtn('tJump', ()=>{ if (player.driving) keys.Space=true; else doJump(); }, ()=>{ keys.Space=false; });
+  tbtn('tCar', ()=>{ if (player.driving) exitCar(); else { const c=nearestCar(); if (c) enterCar(c); } });
+  tbtn('tWeapon', ()=>cycleWeapon(1));
+  tbtn('tPause', ()=>pauseGame());
+}
 
 // ================= HUD =================
 const hud = { hpFill:$('hpFill'), hpText:$('hpText'), coin:$('coinText'), wave:$('waveText'), left:$('leftText'), score:$('scoreText'),
@@ -2324,7 +2505,7 @@ function updateHUD(dt){
     setT('wave',hud.wave, story.active ? 'MISSION '+(story.idx+1)+'/'+MISSIONS.length : '🏙️ BYEN');
     setT('left',hud.left, story.active ? (story.progress||story.active.title) : (story.idx<MISSIONS.length ? '⭐ Næste: '+MISSIONS[story.idx].title : '🏆 Alle missioner klaret'));
   }
-  const ob = game.mode==='story' ? story.objective : '';
+  const ob = game.mode==='story' ? kTxt(story.objective) : '';
   if (lastHud.ob!==ob){ lastHud.ob=ob; hud.obj.innerHTML=ob.replace(/\*(.+?)\*/g,'<b>$1</b>'); hud.obj.style.display=ob?'block':'none'; }
   const tm = (game.mode==='story' && story.active && story.sd && story.sd.time!==undefined) ? Math.max(0,story.sd.time) : -1;
   if (tm>=0){ hud.timer.style.display='block'; setT('tm',hud.timer,'⏱️ '+Math.floor(tm/60)+':'+String(Math.floor(tm%60)).padStart(2,'0')); hud.timer.classList.toggle('low',tm<10); }
@@ -2340,7 +2521,17 @@ function updateHUD(dt){
   if (game.time-game.lastKill>2.5) hud.combo.classList.remove('show');
   const nc = P.driving ? null : nearestCar();
   hud.carPrompt.style.display = nc?'block':'none';
-  if (nc) setT('cp', hud.carPrompt, nc.ice ? 'Tryk E for at køre ISBILEN 🍦' : 'Tryk E for at køre bilen 🚗');
+  if (nc) setT('cp', hud.carPrompt, kTxt(nc.ice ? 'Tryk E for at køre ISBILEN 🍦' : 'Tryk E for at køre bilen 🚗'));
+  if (IS_TOUCH){
+    const show=!!(P.driving||nc);
+    if (lastHud.tcar!==show){ lastHud.tcar=show; $('tCar').style.display=show?'flex':'none'; }
+    setT('tf',$('tFireIco'),P.driving?'📯':'🎯'); setT('tfl',$('tFireLbl'),P.driving?'DYT':'SKYD');
+    setT('tj',$('tJumpIco'),P.driving?'🛑':'⬆️'); setT('tjl',$('tJumpLbl'),P.driving?'BREMSE':'HOP');
+    setT('tc',$('tCarLbl'),P.driving?'UD':'IND');
+    setT('tw',$('tWeapon'),WEAPONS[P.weapon].icon);
+    const hideW = !!P.driving || !(upg.shotgun||upg.bazooka);
+    if (lastHud.tw2!==hideW){ lastHud.tw2=hideW; $('tWeapon').style.display=hideW?'none':'flex'; }
+  }
   if (P.driving) setT('spd', hud.speedo, '🚗 '+Math.round(Math.abs(P.driving.speed)*3.6)+' km/t');
   setT('hint', hud.hint, P.driving ? 'E = stig ud · Mellemrum = håndbremse · Klik = dyt' : 'E = kør bil · ESC = pause · M = musik');
   let pw='';
@@ -2356,7 +2547,7 @@ function update(dt){
   for (let i=game.events.length-1;i>=0;i--){ if (game.time>=game.events[i].at){ const e=game.events[i]; game.events.splice(i,1); e.fn(); } }
   if (player.driving && !engine) engineStart();
   updatePlayer(dt);
-  if (mouseDown && !player.driving) tryFire();
+  if ((mouseDown || touchFire) && !player.driving) tryFire();
   if (game.mode==='kaos') updateWaves(dt); else updateStory(dt);
   for (let i=robots.length-1;i>=0;i--){ const r=robots[i]; if (r && !r.dead) updateRobot(r,dt); }
   updateProjs(dt); updateEnemyProjs(dt); updateShockwaves(dt);
@@ -2376,7 +2567,8 @@ function ambient(dt){
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(0.05,(now-last)/1000); last=now;
-  if (game.state==='playing' && !dlg.open) update(dt);
+  const portrait = IS_TOUCH && innerHeight>innerWidth;
+  if (game.state==='playing' && !dlg.open && !portrait) update(dt);
   else if (game.state==='menu'){
     menuAngle+=dt*0.07;
     camera.position.set(Math.cos(menuAngle)*58, 26, Math.sin(menuAngle)*58);
