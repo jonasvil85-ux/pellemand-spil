@@ -54,10 +54,20 @@ canvas{display:block}
 #hitmark i:nth-child(3){transform:translate(-50%,-50%) rotate(225deg) translate(15px)}
 #hitmark i:nth-child(4){transform:translate(-50%,-50%) rotate(315deg) translate(15px)}
 #weapons{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px}
-.slot{min-width:150px;text-align:center;transition:transform .12s,border-color .12s}
-.slot .k{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padding:0 6px;font-weight:900;font-size:13px;margin-right:4px}
-.slot b{font-size:15px}
-.slot .am{font-size:13px;font-weight:800;opacity:.9}
+.slot{min-width:58px;text-align:center;transition:transform .12s,border-color .12s;padding:5px 9px}
+.slot .k{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padding:0 5px;font-weight:900;font-size:12px;margin-right:3px;vertical-align:middle}
+.slot .wi{font-size:20px;vertical-align:middle}
+.slot .nm{display:none;font-size:14px}
+.slot.active .nm{display:block}
+.slot .am{font-size:12px;font-weight:800;opacity:.9}
+#crosshair{transition:transform .1s}
+#crosshair.lock{transform:translate(-50%,-50%) scale(1.3)}
+#crosshair.lock:before,#crosshair.lock:after{background:#ff3d6a}
+#crosshair.lock #crossDot{background:#ff3d6a;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 12px #ff3d6a}
+#wname{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:28px;color:#fff;-webkit-text-stroke:1.5px var(--ink);text-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .2s;white-space:nowrap}
+#wname.show{opacity:1}
+.seg1{font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;border:0;border-radius:12px;padding:8px 14px;background:var(--gold);color:var(--ink);cursor:pointer}
+.seg1.off{background:rgba(255,255,255,.2);color:#fff}
 .slot.active{border-color:var(--slime);transform:translateY(-6px);box-shadow:0 0 18px rgba(124,255,79,.45)}
 .slot.locked{opacity:.45}
 #powers{position:absolute;left:16px;bottom:206px;display:flex;gap:8px}
@@ -187,7 +197,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
 .buy:disabled{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);box-shadow:none;cursor:default;transform:none}
 .item.maxed{opacity:.6}
 #loadErr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1b1f3b;z-index:50;font-size:22px;font-weight:900;text-align:center;padding:20px}
-@media (max-width:700px){.track{width:120px}.slot{min-width:96px}.slot b{font-size:12px}#hint{display:none}}
+@media (max-width:700px){.track{width:120px}.slot{min-width:44px}#hint{display:none}}
 /* phones on their side and other short screens (must stay last in the stylesheet) */
 @media (max-height:520px){
   .panel{padding:3px 9px;border-radius:12px}
@@ -237,6 +247,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
   <div id="topright"><div id="scoreText" class="tf">0</div><div id="recordText">Rekord: 0</div></div>
   <div id="crosshair"><div id="crossDot"></div><div id="hitmark"><i></i><i></i><i></i><i></i></div></div>
   <div id="combo" class="tf"></div>
+  <div id="wname" class="tf"></div>
   <div id="tip" class="panel"></div>
   <div id="weapons"></div>
   <div id="powers"></div>
@@ -280,6 +291,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
       </div>
       <span class="lbl deskOnly" style="margin-left:10px">Mus:</span><span class="lbl touchOnly" style="margin-left:10px">Følsomhed:</span>
       <input type="range" id="sens" min="1" max="10" step="1">
+      <button class="seg1 touchOnly" id="btnAuto">🎯 Auto-skyd: TIL</button>
     </div>
     <div class="row"><button class="btn" id="btnStory">▶ START HISTORIEN</button><button class="btn blue" id="btnKaos">🤖 ROBOT-KAOS</button></div>
     <div class="row" style="margin:0"><button class="linkbtn hidden" id="btnNewStory">Start historien forfra</button></div>
@@ -289,7 +301,8 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
     <div class="controls touchOnly">
       <div>🕹️ Venstre tommelfinger: gå (og styr bilen)</div>
       <div>👆 Træk i højre side: kig rundt</div>
-      <div>🎯 Hold nede for at skyde (og træk for at sigte)</div>
+      <div>🎯 Sigt på en robot, så skyder du selv (Auto-skyd)</div>
+      <div>👆 Tryk direkte på en robot for at skyde på den</div>
       <div>⬆️ Hop · 🚗 Ind/ud af bil</div>
       <div>🔄 Skift våben · ⏸️ Pause</div>
       <div>📱 Spil med telefonen på langs</div>
@@ -300,7 +313,7 @@ kbd{display:inline-block;background:#fff;color:var(--ink);border-radius:6px;padd
       <div>🖱️ Venstreklik (hold): skyd</div>
       <div><kbd>Mellemrum</kbd> hop</div>
       <div><kbd>Shift</kbd> løb stærkt</div>
-      <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / scroll: skift våben</div>
+      <div><kbd>1</kbd>–<kbd>7</kbd> / scroll: skift våben</div>
       <div><kbd>ESC</kbd> pause</div>
       <div><kbd>M</kbd> musik til/fra</div>
       <div><kbd>E</kbd> hop ind i en bil 🚗</div>
@@ -375,7 +388,7 @@ const UP = new THREE.Vector3(0,1,0);
 let W = innerWidth, H = innerHeight;
 const IS_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints>0 && !(window.matchMedia && matchMedia('(pointer: fine)').matches));
 if (IS_TOUCH) document.body.classList.add('touch');
-function kTxt(t){ if (!IS_TOUCH || !t) return t; return t.replace(/(t|T)ryk E\b/g,'$1ryk 🚗').replace(/Hold venstre musetast nede/g,'Hold 🎯-knappen nede').replace(/Klik med musen/g,'Tryk på 📯'); }
+function kTxt(t){ if (!IS_TOUCH || !t) return t; return t.replace(/(t|T)ryk E\b/g,'$1ryk 🚗').replace(/Hold venstre musetast nede for at skyde/g,'Sigt på en robot, så skyder du automatisk').replace(/Klik med musen/g,'Tryk på 📯').replace(/\(Tast \d\)/g,'(tryk 🔄)').replace(/Tast \d\./g,'Skift med 🔄.'); }
 const PELLE_FACE = 'data:image/jpeg;base64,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';
 
 // ================= AUDIO =================
@@ -437,7 +450,12 @@ const SFX = {
   horn(){ tone(415,0.28,'square',0.09); tone(523,0.28,'square',0.07); tone(415,0.25,'square',0.09,null,0.33); tone(523,0.25,'square',0.07,null,0.33); },
   door(){ tone(240,0.06,'square',0.07); noise(0.08,0.15,1500,0.04); },
   jingle(){ [784,659,784,880,784,659,523,587,659].forEach((f,i)=>tone(f,0.16,'triangle',0.12,null,i*0.15)); },
-  passed(){ [392,523,659,784].forEach((f,i)=>tone(f,0.22,'square',0.1,null,i*0.12)); [523,659,784,1047].forEach(f=>tone(f,1.0,'triangle',0.08,null,0.5)); tone(131,1.0,'sawtooth',0.1,null,0.5); }
+  passed(){ [392,523,659,784].forEach((f,i)=>tone(f,0.22,'square',0.1,null,i*0.12)); [523,659,784,1047].forEach(f=>tone(f,1.0,'triangle',0.08,null,0.5)); tone(131,1.0,'sawtooth',0.1,null,0.5); },
+  zap(){ noise(0.06,0.09,5000,0,undefined,undefined,'highpass'); tone(1400+Math.random()*700,0.05,'sawtooth',0.035,600); },
+  ice(){ tone(1800,0.12,'triangle',0.08,2600); noise(0.1,0.07,6000,0,undefined,undefined,'highpass'); },
+  throwB(){ tone(240,0.18,'square',0.08,520); },
+  vortex(){ tone(80,2.8,'sawtooth',0.14,40); tone(160,2.8,'sine',0.1,60); noise(2.5,0.08,300); },
+  beep(){ [0,0.18,0.36].forEach(d=>tone(1500,0.08,'square',0.07,null,d)); }
 };
 // car engine hum
 let engine=null;
@@ -910,6 +928,53 @@ const guns = [];
   g.userData={muzzle:new THREE.Vector3(0,0.04,-0.7), flash:0xff4fa3, base:new THREE.Vector3(0.26,-0.23,-0.5)};
   guns.push(g);
 }
+{ // Lyn-kanon
+  const g=new THREE.Group();
+  const blue=lam(0x2f6bff), yel=lam(0xffd23f), cop=lam(0xd9822b), glow=new THREE.MeshBasicMaterial({color:0x9fe8ff});
+  part(geo.box,blue,0.16,0.17,0.5,0,0,0,g);
+  part(geo.cyl,M.metal,0.05,0.34,0.05,0,0.02,-0.38,g).rotation.x=Math.PI/2;
+  for (let i=0;i<3;i++){ const t=new THREE.Mesh(geo.torus,cop); t.scale.setScalar(0.15); t.position.set(0,0.02,-0.3-i*0.08); g.add(t); }
+  part(geo.sphere,glow,0.065,0.065,0.065,0,0.02,-0.57,g);
+  part(geo.box,yel,0.165,0.04,0.3,0,0.095,0.05,g);
+  part(geo.box,lam(0x2d2f45),0.1,0.22,0.12,0,-0.16,0.16,g).rotation.x=0.3;
+  g.userData={muzzle:new THREE.Vector3(0,0.02,-0.6), flash:0x9fe8ff, base:new THREE.Vector3(0.27,-0.26,-0.55)};
+  guns.push(g);
+}
+{ // Frys-stråle
+  const g=new THREE.Group();
+  const white=lam(0xeef7ff), ice=lam(0x7fd8ff);
+  const tank=new THREE.MeshLambertMaterial({color:0x9fe8ff, transparent:true, opacity:0.75, emissive:0x1a5a7a});
+  part(geo.box,white,0.17,0.17,0.46,0,0,0,g);
+  part(geo.cyl,ice,0.05,0.2,0.05,0,0.02,-0.3,g).rotation.x=Math.PI/2;
+  part(geo.coneOpen,ice,0.1,0.18,0.1,0,0.02,-0.45,g).rotation.x=Math.PI/2;
+  part(geo.cyl,tank,0.05,0.22,0.05,0,0.13,-0.06,g).rotation.x=Math.PI/2;
+  part(geo.box,lam(0x2d2f45),0.1,0.22,0.12,0,-0.16,0.16,g).rotation.x=0.3;
+  g.userData={muzzle:new THREE.Vector3(0,0.02,-0.52), flash:0xbff4ff, base:new THREE.Vector3(0.27,-0.26,-0.55)};
+  guns.push(g);
+}
+{ // Boing-bomber
+  const g=new THREE.Group();
+  const grn=lam(0x2e7d32), org=lam(0xff8a1f);
+  part(geo.cyl,grn,0.14,0.6,0.14,0,0.03,-0.1,g).rotation.x=Math.PI/2;
+  part(geo.cyl,org,0.155,0.06,0.155,0,0.03,-0.4,g).rotation.x=Math.PI/2;
+  part(geo.sphere,M.black,0.105,0.105,0.105,0,0.03,-0.42,g);
+  part(geo.box,org,0.06,0.06,0.26,0,0.18,-0.05,g);
+  part(geo.box,lam(0x2d2f45),0.1,0.22,0.12,0,-0.15,0.1,g).rotation.x=0.3;
+  g.userData={muzzle:new THREE.Vector3(0,0.03,-0.48), flash:0xffa04f, base:new THREE.Vector3(0.27,-0.25,-0.52)};
+  guns.push(g);
+}
+{ // Sort hul
+  const g=new THREE.Group();
+  const pur=lam(0x5e35b1), dark=lam(0x1a1033);
+  part(geo.box,pur,0.17,0.15,0.45,0,0,0,g);
+  part(geo.box,dark,0.12,0.1,0.2,0,0,-0.3,g);
+  part(geo.box,lam(0xc77dff),0.175,0.03,0.3,0,0.08,0,g);
+  part(geo.sphere,new THREE.MeshBasicMaterial({color:0x120022}),0.07,0.07,0.07,0,0.02,-0.5,g);
+  const ring=new THREE.Mesh(geo.torus,new THREE.MeshBasicMaterial({color:0xc77dff})); ring.scale.set(0.17,0.17,0.1); ring.position.set(0,0.02,-0.5); g.add(ring);
+  part(geo.box,lam(0x2d2f45),0.1,0.22,0.12,0,-0.15,0.15,g).rotation.x=0.3;
+  g.userData={muzzle:new THREE.Vector3(0,0.02,-0.56), flash:0xc77dff, base:new THREE.Vector3(0.27,-0.25,-0.55), spin:ring};
+  guns.push(g);
+}
 guns.forEach((g,i)=>{
   g.scale.setScalar(0.62);
   g.userData.base.set(g.userData.base.x*0.78, g.userData.base.y*0.78, g.userData.base.z*0.95);
@@ -920,15 +985,24 @@ const mflash = new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex, color:0x
 mflash.scale.setScalar(0.28); mflash.visible=false; gunScene.add(mflash);
 
 // ================= GAME STATE =================
-const DIFF = { let:{dmg:0.5, hp:0.8, regen:6}, normal:{dmg:1, hp:1, regen:3}, svaer:{dmg:1.5, hp:1.25, regen:0} };
+const DIFF = {
+  let:   {dmg:0.5,  hp:0.85, regen:5, speed:0.92, fire:1.25, count:1.0},
+  normal:{dmg:1.15, hp:1.25, regen:2, speed:1.1,  fire:0.85, count:1.35},
+  svaer: {dmg:1.5,  hp:1.5,  regen:0, speed:1.2,  fire:0.7,  count:1.7}
+};
 const WEAPONS = [
   {name:'Splat-blaster', icon:'🟢', maxAmmo:Infinity},
-  {name:'Konfetti-kanon', icon:'🎉', maxAmmo:30},
-  {name:'Slim-bazooka', icon:'🚀', maxAmmo:8},
+  {name:'Konfetti-kanon', icon:'🎉', maxAmmo:30, upg:'shotgun'},
+  {name:'Slim-bazooka', icon:'🚀', maxAmmo:8, upg:'bazooka'},
+  {name:'Lyn-kanon', icon:'⚡', maxAmmo:80, upg:'lyn'},
+  {name:'Frys-stråle', icon:'❄️', maxAmmo:20, upg:'frys'},
+  {name:'Boing-bomber', icon:'💣', maxAmmo:10, upg:'bombe'},
+  {name:'Sort hul', icon:'🌀', maxAmmo:3, upg:'hul'},
 ];
+const NO_AMMO = ()=>WEAPONS.map(w=>w.maxAmmo===Infinity?Infinity:0);
 const G = 28, JUMP_V = 10.2, EYE = 1.65, PR = 0.5;
 const player = { pos:new THREE.Vector3(0,0,22), vel:new THREE.Vector3(), yaw:0, pitch:0, onGround:true, groundT:0, airJumps:0,
-  hp:100, maxHp:100, lastHurt:-99, invuln:0, turbo:0, shield:0, weapon:0, ammo:[Infinity,0,0], fireCd:0, driving:null };
+  hp:100, maxHp:100, lastHurt:-99, invuln:0, turbo:0, shield:0, weapon:0, ammo:NO_AMMO(), fireCd:0, driving:null };
 const game = { state:'menu', mode:'story', pendingWasted:false, wave:0, score:0, coins:0, kills:0, combo:1, maxCombo:0, lastKill:-99, queue:[], spawnT:0, spawnInterval:1.5, cap:8,
   waveDone:false, waveDoneT:0, time:0, boss:null, events:[], magnetAll:false, diff:store.get('pm_diff','normal') };
 if (!DIFF[game.diff]) game.diff='normal';
@@ -943,13 +1017,14 @@ const keys={}; let mouseDown=false;
 // ================= ROBOTS =================
 const RT = {
   mini:  {hp:3,  speed:7.2, radius:0.8, center:1.0, coins:3,  score:100,  contact:10, color:0x4fc3f7, scale:1},
-  skyder:{hp:6,  speed:3.8, radius:1.0, center:1.5, coins:5,  score:200,  contact:10, color:0xff8a3d, scale:1, shoot:true, fire:2.6, proj:15, dmg:10, keep:15},
-  drone: {hp:4,  speed:6.0, radius:1.0, center:0,   coins:6,  score:250,  color:0xb36bff, scale:1, fly:true, hover:7, shoot:true, fire:3.0, proj:14, dmg:8, keep:12},
+  skyder:{hp:6,  speed:3.8, radius:1.0, center:1.5, coins:5,  score:200,  contact:10, color:0xff8a3d, scale:1, shoot:true, fire:2.4, proj:17, dmg:10, keep:15},
+  drone: {hp:4,  speed:6.0, radius:1.0, center:0,   coins:6,  score:250,  color:0xb36bff, scale:1, fly:true, hover:7, shoot:true, fire:2.8, proj:16, dmg:8, keep:12},
   tank:  {hp:18, speed:2.8, radius:1.6, center:1.1, coins:10, score:400,  contact:22, color:0x7cb342, scale:1},
-  boss:  {hp:170,speed:2.4, radius:3.0, center:3.8, coins:60, score:3000, contact:25, color:0xe53935, scale:2.6, boss:true, proj:17, dmg:12},
-  tyv:   {hp:8,  speed:7,   radius:0.8, center:1.0, coins:15, score:500,  color:0x5e35b1, scale:1.1, thief:true}
+  boss:  {hp:220,speed:2.4, radius:3.0, center:3.8, coins:60, score:3000, contact:25, color:0xe53935, scale:2.6, boss:true, proj:17, dmg:12},
+  tyv:   {hp:8,  speed:7,   radius:0.8, center:1.0, coins:15, score:500,  color:0x5e35b1, scale:1.1, thief:true},
+  bombe: {hp:2,  speed:8.2, radius:0.7, center:0.85,coins:3,  score:150,  color:0x262833, scale:1, bomber:true}
 };
-RT.mini.top=2.3; RT.skyder.top=3.2; RT.drone.top=1.0; RT.tank.top=2.6; RT.boss.top=8.2; RT.tyv.top=2.6;
+RT.mini.top=2.3; RT.skyder.top=3.2; RT.drone.top=1.0; RT.tank.top=2.6; RT.boss.top=8.2; RT.tyv.top=2.6; RT.bombe.top=2.0;
 const SPAWN_LINES=['BIP BOP! Hvor er isen?','Giv os al jeres is!','Vi er SKROT-ROBOTTERNE!','Bip! Pellemand fundet!','Is! Is! IS!','Robotter rules! Bip!'];
 const DEATH_LINES=['Av min skrue!','Bip... bop... bup...','Det var ikke fair!','Jeg siger det til min mor-robot!','Mine bolte!','Øv bøv!','SYSTEMFEJL!','Jeg ville bare have is...'];
 const KILL_WORDS=['BONK!','SKROT!','KABOOM!','SPLAT!','BOING!','ZAP!','KLONK!','PLASK!','WHAM!'];
@@ -1030,6 +1105,18 @@ function buildRobot(type){
     part(geo.cyl,M.metal,0.5,2.2,0.5,0,0,0,roller).rotation.z=Math.PI/2;
     for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; for (const x of [-0.6,0.6]){ part(geo.cone,M.dark,0.1,0.28,0.1,x,Math.sin(a)*0.6,Math.cos(a)*0.6,roller).rotation.x=Math.PI/2-a; } }
     R.anim.roller=roller;
+  } else if (type==='bombe'){
+    const bm=bodyMat(0x262833);
+    part(geo.sphere,bm,0.62,0.62,0.62,0,0.85,0,g);
+    part(geo.cyl,lam(0xffffff),0.635,0.08,0.635,0,0.62,0,g);
+    const em=eyeMat(0xff2a2a);
+    for (const s of [-1,1]){ part(geo.sphere,em,0.15,0.11,0.08,0.2*s,0.98,0.56,g); part(geo.box,M.black,0.22,0.05,0.05,0.2*s,1.12,0.57,g).rotation.z=0.4*s; }
+    part(geo.cyl,lam(0xc9a66b),0.05,0.38,0.05,0,1.6,0,g);
+    R.anim.spark=part(geo.sphere,new THREE.MeshBasicMaterial({color:0xffb000}),0.12,0.12,0.12,0,1.84,0,g);
+    const legs=[];
+    for (const s of [-1,1]){ const piv=new THREE.Group(); piv.position.set(0.25*s,0.36,0); g.add(piv);
+      part(geo.box,M.dark,0.16,0.36,0.16,0,-0.18,0,piv); part(geo.box,M.dark,0.22,0.08,0.3,0,-0.34,0.05,piv); legs.push(piv); }
+    R.anim.legs=legs;
   }
   return R;
 }
@@ -1073,6 +1160,9 @@ function removeRobot(r){
 function updateRobot(r, dt){
   const T=r.T, A=r.R.anim;
   if (r.spawnT<0.55){ r.spawnT+=dt; r.group.scale.setScalar(Math.max(0.01, easeOutBack(clamp(r.spawnT/0.55,0,1)))*T.scale); }
+  const frozen = r.frozen>0;
+  if (frozen){ r.frozen-=dt; r.telegraph=0; if (r.frozen<=0 && r.ice) r.ice.visible=false; }
+  if (r.freezeCd>0) r.freezeCd-=dt;
   const dx=player.pos.x-r.pos.x, dz=player.pos.z-r.pos.z; const dist=Math.hypot(dx,dz)||0.001;
   const nx=dx/dist, nz=dz/dist;
   let mx=nx, mz=nz, faceX=dx, faceZ=dz, spF=1;
@@ -1097,15 +1187,16 @@ function updateRobot(r, dt){
     const ox=r.pos.x-o.pos.x, oz=r.pos.z-o.pos.z, d2=ox*ox+oz*oz, min=r.radius+o.radius;
     if (d2<min*min && d2>1e-4){ const d=Math.sqrt(d2), f=(1-d/min)*3; mx+=ox/d*f; mz+=oz/d*f; } }
   const ml=Math.hypot(mx,mz)||1; mx/=ml; mz/=ml;
-  let sp = (T.thief ? (dist<12?9.2:(dist>32?5:7.2)) : T.speed) * spF;
-  if (r.stompT>0 || r.spawnT<0.55) sp=0;
+  let sp = (T.thief ? (dist<12?9.2:(dist>32?5:7.2)) : T.speed*DIFF[game.diff].speed) * spF;
+  if (r.stompT>0 || r.spawnT<0.55 || frozen) sp=0;
+  if (T.bomber && r.fuse) sp*=0.35;
   if (T.boss && dist<5) sp*=0.3;
   const k=Math.min(1,dt*4);
   r.vel.x += (mx*sp-r.vel.x)*k; r.vel.z += (mz*sp-r.vel.z)*k;
   r.pos.x += r.vel.x*dt; r.pos.z += r.vel.z*dt;
   if (T.fly){
-    const targetY = Math.max(T.hover, player.pos.y+4.5) + Math.sin(game.time*2+r.phase)*0.6;
-    r.pos.y += (targetY-r.pos.y)*Math.min(1,dt*1.5);
+    const targetY = frozen ? 1.2 : Math.max(T.hover, player.pos.y+4.5) + Math.sin(game.time*2+r.phase)*0.6;
+    r.pos.y += (targetY-r.pos.y)*Math.min(1,dt*(frozen?3:1.5));
     collideCircle(r.pos, r.radius, r.pos.y-0.6, 0);
   } else collideCircle(r.pos, r.radius, 0, 0.3);
   r.pos.x=clamp(r.pos.x,-ARENA+1.5,ARENA-1.5); r.pos.z=clamp(r.pos.z,-ARENA+1.5,ARENA-1.5);
@@ -1115,13 +1206,14 @@ function updateRobot(r, dt){
     if (moved < T.speed*0.3 && dist>6 && r.detour<=0 && sp>0 && !T.thief){ r.detour=1.4; r.detourDir=Math.random()<0.5?1:-1; }
     r.chk.x=r.pos.x; r.chk.z=r.pos.z; r.chk.t=0; }
   // face
-  r.yaw = lerpAngle(r.yaw, Math.atan2(faceX,faceZ), dt*6);
+  if (!frozen) r.yaw = lerpAngle(r.yaw, Math.atan2(faceX,faceZ), dt*6);
   r.group.rotation.y = r.yaw;
   const spd=Math.hypot(r.vel.x,r.vel.z);
   let bob=0;
   if (A.wheel) A.wheel.rotation.x += spd*dt/0.38;
   if (A.legs){ r.walk+=spd*dt*2.4; A.legs[0].rotation.x=Math.sin(r.walk)*0.6; A.legs[1].rotation.x=-Math.sin(r.walk)*0.6; bob=Math.abs(Math.sin(r.walk))*0.08; }
-  if (A.rotors) A.rotors.forEach((ro,i)=>ro.rotation.y += dt*32*(i%2?1:-1));
+  if (A.rotors && !frozen) A.rotors.forEach((ro,i)=>ro.rotation.y += dt*32*(i%2?1:-1));
+  if (A.spark) A.spark.scale.setScalar(0.1+Math.random()*0.09);
   if (A.roller) A.roller.rotation.x += spd*dt/0.5;
   if (r.type==='mini') bob=Math.abs(Math.sin(game.time*9+r.phase))*0.15;
   if (T.fly){ r.group.rotation.x = clamp(spd*0.04,0,0.3); }
@@ -1131,14 +1223,15 @@ function updateRobot(r, dt){
   r.shadow.scale.setScalar(r.radius*(T.fly?0.8:1.1));
   // flash
   if (r.flash>0){ r.flash=Math.max(0,r.flash-dt*6); }
-  r.R.mats.forEach(m=>m.emissive.setScalar(r.flash*0.8));
+  const icy = frozen?1:0;
+  r.R.mats.forEach(m=>m.emissive.setRGB(r.flash*0.8+icy*0.12, r.flash*0.8+icy*0.4, r.flash*0.8+icy*0.65));
   // eyes telegraph
   const tele = r.telegraph>0;
   r.R.eyes.forEach((m,i)=>m.color.setHex(tele ? ((Math.floor(game.time*20)%2)?0xffffff:0xfff27a) : r.R.eyeBase[i]));
   // contact damage
   r.contactCd-=dt; if (r.carCd>0) r.carCd-=dt;
   const feetY = T.fly ? r.pos.y-1 : 0;
-  if (T.contact && r.spawnT>=0.55 && dist < r.radius+(player.driving?1.6:0.75) && player.pos.y - feetY < (T.boss?5:1.8) && player.pos.y >= feetY-1){
+  if (T.contact && !frozen && r.spawnT>=0.55 && dist < r.radius+(player.driving?1.6:0.75) && player.pos.y - feetY < (T.boss?5:1.8) && player.pos.y >= feetY-1){
     if (r.contactCd<=0){
       hurtPlayer(T.contact, r.pos);
       r.contactCd=1.0;
@@ -1148,7 +1241,7 @@ function updateRobot(r, dt){
     }
   }
   // robots attacking a mission goal (the ice cream factory)
-  if (r.goal && r.spawnT>=0.55){
+  if (r.goal && !frozen && r.spawnT>=0.55){
     const gd=Math.hypot(r.goal.x-r.pos.x, r.goal.z-r.pos.z);
     if (gd<r.radius+r.goal.r+0.8 && r.contactCd<=0){
       r.goal.hp-=(T.contact||8)*0.8; r.contactCd=1.2; SFX.hit();
@@ -1157,16 +1250,21 @@ function updateRobot(r, dt){
   }
   if (r.arrow) r.arrow.position.set(r.pos.x, r.pos.y+r.jumpY+T.top+1.0+Math.sin(game.time*5)*0.2, r.pos.z);
   // shooting
-  if (T.shoot && r.spawnT>=0.55){
+  // bomb robots: run up close, then BIP BIP BIP ... KABOOM
+  if (T.bomber && r.spawnT>=0.55){
+    if (!r.fuse && !frozen && dist<2.8 && Math.abs(player.pos.y-r.pos.y)<2.5){ r.fuse=0.75; SFX.beep(); popText(r.pos.x,2.4,r.pos.z,'BIP BIP BIP!','info',0.8); }
+    if (r.fuse){ if (!frozen) r.fuse-=dt; r.flash=(Math.floor(game.time*16)%2)?1:0; if (r.fuse<=0){ bomberBlast(r,true); return; } }
+  }
+  if (T.shoot && !frozen && r.spawnT>=0.55){
     if (r.telegraph>0){ r.telegraph-=dt; if (r.telegraph<=0) fireEnemy(r); }
     else { r.shootCd-=dt;
       if (r.shootCd<=0){
-        r.shootCd = T.fire*rand(0.8,1.3);
+        r.shootCd = T.fire*rand(0.8,1.3)*DIFF[game.diff].fire;
         if (dist<52){ robotCenter(r,_c); _c.y+=0.5*T.scale; _c2.set(player.pos.x, player.pos.y+1.2, player.pos.z);
           if (!lineBlocked(_c,_c2)) r.telegraph=0.5; }
       } }
   }
-  if (T.boss) updateBoss(r, dt, dist);
+  if (T.boss && !frozen) updateBoss(r, dt, dist);
 }
 const BOSS_SEQ=['spread','stomp','spread','summon','spread','stomp'];
 function updateBoss(r, dt, dist){
@@ -1184,9 +1282,9 @@ function updateBoss(r, dt, dist){
     else if (atk==='stomp'){ r.stompT=0.8; popText(r.pos.x, 8, r.pos.z, 'HOP NU!', 'kill', 1.2); }
     else if (atk==='summon'){
       popText(r.pos.x, 8.5, r.pos.z, 'Hjææælp mig, små-bots!', 'say', 2);
-      for (let i=0;i<2;i++){ const a=rand(0,6.28); spawnRobot('mini', {x:clamp(r.pos.x+Math.cos(a)*4,-66,66), z:clamp(r.pos.z+Math.sin(a)*4,-66,66)}); }
+      for (let i=0;i<(game.diff==='let'?2:3);i++){ const a=rand(0,6.28); spawnRobot(i===2||Math.random()<0.35?'bombe':'mini', {x:clamp(r.pos.x+Math.cos(a)*4,-66,66), z:clamp(r.pos.z+Math.sin(a)*4,-66,66)}); }
     }
-    r.atkT = game.diff==='let' ? 3.8 : 3.0;
+    r.atkT = game.diff==='let' ? 3.8 : (game.diff==='svaer' ? 2.2 : 2.6);
   }
 }
 function fireEnemy(r){
@@ -1245,42 +1343,187 @@ function makeRocket(){
   for (let i=0;i<3;i++){ const f=part(geo.box,lam(0xffd23f),0.04,0.22,0.18,0,0,-0.25,g); f.rotation.z=i*Math.PI*2/3; f.position.set(Math.sin(i*2.09)*0.14,Math.cos(i*2.09)*0.14,-0.25); }
   return g;
 }
-function spawnProj(kind, from, dir, speed, dmg){
+const iceShardMat = new THREE.MeshBasicMaterial({color:0xbff4ff});
+function makeBomb(){
+  const g=new THREE.Group();
+  part(geo.sphere,M.black,0.22,0.22,0.22,0,0,0,g);
+  part(geo.cyl,lam(0xc9a66b),0.03,0.14,0.03,0,0.25,0,g);
+  const light=part(geo.sphere,new THREE.MeshBasicMaterial({color:0xff2a2a}),0.06,0.06,0.06,0,0.1,0.2,g);
+  g.userData.light=light; return g;
+}
+function makeHoleOrb(){
+  const g=new THREE.Group();
+  part(geo.sphere,new THREE.MeshBasicMaterial({color:0x14001f}),0.35,0.35,0.35,0,0,0,g);
+  const ring=new THREE.Mesh(geo.torus,new THREE.MeshBasicMaterial({color:0xc77dff})); ring.scale.set(1.2,1.2,0.5); g.add(ring);
+  g.userData.ring=ring; return g;
+}
+function spawnProj(kind, from, dir, speed, dmg, opts){
   let m;
   if (kind==='slime'){ m=new THREE.Mesh(geo.lowSphere, slimeMat); m.scale.setScalar(0.16); }
   else if (kind==='confetti'){ m=new THREE.Mesh(geo.box, basic(pick(CONFETTI))); m.scale.set(0.16,0.16,0.16); }
+  else if (kind==='ice'){ m=new THREE.Mesh(geo.box, iceShardMat); m.scale.set(0.09,0.09,0.5); }
+  else if (kind==='bomb'){ m=makeBomb(); }
+  else if (kind==='hole'){ m=makeHoleOrb(); }
   else { m=makeRocket(); }
   m.position.copy(from); scene.add(m);
-  if (kind==='rocket'){ m.lookAt(from.clone().add(dir)); }
-  projs.push({kind, m, pos:from.clone(), vel:dir.clone().multiplyScalar(speed), dmg, life: kind==='confetti'?0.9:3, smokeT:0});
+  if (kind==='rocket' || kind==='ice'){ m.lookAt(from.clone().add(dir)); }
+  projs.push({kind, m, pos:from.clone(), vel:dir.clone().multiplyScalar(speed), dmg, life:(opts&&opts.life)||(kind==='confetti'?0.9:3), grav:(opts&&opts.grav)||0, smokeT:0, boingT:0});
+}
+function bounceProj(p, sdt){
+  const ox=p.pos.x-p.vel.x*sdt, oy=p.pos.y-p.vel.y*sdt, oz=p.pos.z-p.vel.z*sdt;
+  const bx=pointBlocked(p.pos.x,oy,oz), by=pointBlocked(ox,p.pos.y,oz), bz=pointBlocked(ox,oy,p.pos.z);
+  const fast=p.vel.length()>4;
+  p.pos.set(ox,oy,oz);
+  if (bx) p.vel.x*=-0.6;
+  if (bz) p.vel.z*=-0.6;
+  if (by){ p.vel.y*=-0.55; p.vel.x*=0.8; p.vel.z*=0.8; }
+  if (!bx && !by && !bz) p.vel.multiplyScalar(-0.5);
+  if (fast && p.boingT<=0){ p.boingT=0.25; tone(220,0.18,'sine',0.12,520); if (Math.random()<0.6) popText(p.pos.x,p.pos.y+0.8,p.pos.z,'BOING!','info',0.6); }
 }
 function updateProjs(dt){
   for (let i=projs.length-1;i>=0;i--){
-    const p=projs[i]; p.life-=dt;
+    const p=projs[i]; if (!p) continue; p.life-=dt; p.boingT-=dt;
+    if (p.grav) p.vel.y-=p.grav*dt;
     const steps=Math.max(1, Math.ceil(p.vel.length()*dt/0.5));
     let hit=null, wall=false;
     const sdt=dt/steps;
     for (let s=0;s<steps;s++){
       p.pos.addScaledVector(p.vel, sdt);
-      for (let j=0;j<robots.length;j++){ const r=robots[j]; robotCenter(r,_c); const rr=r.radius*1.15+0.15;
+      for (let j=0;j<robots.length;j++){ const r=robots[j]; if (r.dead) continue; robotCenter(r,_c); const rr=r.radius*1.15+0.15;
         if (_c.distanceToSquared(p.pos) < rr*rr){ hit=r; break; } }
       if (hit) break;
-      if (pointBlocked(p.pos.x,p.pos.y,p.pos.z)){ wall=true; break; }
+      if (pointBlocked(p.pos.x,p.pos.y,p.pos.z)){
+        if (p.kind==='bomb'){ bounceProj(p, sdt); continue; }
+        wall=true; break;
+      }
     }
     if (p.kind==='rocket'){
       p.smokeT-=dt; if (p.smokeT<=0){ p.smokeT=0.025; spawnPart(p.pos.x,p.pos.y,p.pos.z, pick([0xdddddd,0xbbbbbb,0x9dff6a]), rand(-0.5,0.5),rand(0,1),rand(-0.5,0.5), rand(0.15,0.3), 0.6, -2); }
     } else if (p.kind==='confetti'){ p.m.rotation.x+=dt*20; p.m.rotation.y+=dt*15; }
+    else if (p.kind==='bomb'){ p.m.rotation.x+=dt*8; p.m.userData.light.visible = (Math.floor(game.time*(p.life<0.6?18:6))%2)===0; }
+    else if (p.kind==='hole'){ p.m.userData.ring.rotation.z+=dt*10; p.m.rotation.y+=dt*3;
+      p.smokeT-=dt; if (p.smokeT<=0){ p.smokeT=0.03; spawnPart(p.pos.x,p.pos.y,p.pos.z, pick([0xb24dff,0x7a2cff]), rand(-0.6,0.6),rand(-0.6,0.6),rand(-0.6,0.6), 0.18, 0.5, 0, true); } }
+    else if (p.kind==='ice'){ p.smokeT-=dt; if (p.smokeT<=0){ p.smokeT=0.04; spawnPart(p.pos.x,p.pos.y,p.pos.z,0xe6fbff,rand(-0.3,0.3),rand(-0.3,0.3),rand(-0.3,0.3),0.1,0.35,0,true); } }
     p.m.position.copy(p.pos);
     if (hit || wall || p.life<=0){
       if (p.kind==='rocket'){ explode(p.pos.clone(), 6.5, 8*dmgMult()); }
+      else if (p.kind==='bomb'){ explode(p.pos.clone(), 5.5, 7*dmgMult()); }
+      else if (p.kind==='hole'){ spawnVortex(p.pos.clone()); }
       else {
-        if (hit){ _v.copy(p.vel).normalize(); damageRobot(hit, p.dmg, _v); }
-        const col = p.kind==='slime'?0x7cff4f:pick(CONFETTI);
-        if (hit || wall) for (let k=0;k<(p.kind==='slime'?6:3);k++) spawnPart(p.pos.x,p.pos.y,p.pos.z,col,rand(-3,3),rand(0,4),rand(-3,3),rand(0.08,0.16),0.5,14,true);
+        if (hit){ _v.copy(p.vel).normalize(); damageRobot(hit, p.dmg, _v); if (p.kind==='ice') freezeRobot(hit); }
+        const col = p.kind==='slime'?0x7cff4f:(p.kind==='ice'?0xbff4ff:pick(CONFETTI));
+        if (hit || wall) for (let k=0;k<(p.kind==='confetti'?3:6);k++) spawnPart(p.pos.x,p.pos.y,p.pos.z,col,rand(-3,3),rand(0,4),rand(-3,3),rand(0.08,0.16),0.5,14,true);
       }
       scene.remove(p.m); projs.splice(i,1);
     }
   }
+}
+
+// --- lightning (Lyn-kanon): hits the robot near the crosshair and jumps on to 2 more
+const boltMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.95, depthWrite:false});
+const boltGlowMat = new THREE.MeshBasicMaterial({color:0x38c8ff, transparent:true, opacity:0.45, blending:THREE.AdditiveBlending, depthWrite:false});
+const bolts=[];
+function boltSegment(a,b,th,mat){
+  const m=new THREE.Mesh(geo.box,mat||boltMat); const len=a.distanceTo(b)||0.01;
+  m.scale.set(th,th,len); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); scene.add(m); bolts.push({m,life:0.11});
+}
+function drawBolt(a,b){
+  const n=Math.max(3,Math.min(10,Math.round(a.distanceTo(b)/1.4))); let prev=a.clone();
+  for (let i=1;i<=n;i++){ const pt=a.clone().lerp(b,i/n); if (i<n){ pt.x+=rand(-0.4,0.4); pt.y+=rand(-0.4,0.4); pt.z+=rand(-0.4,0.4); }
+    boltSegment(prev,pt,0.07,boltMat); boltSegment(prev,pt,0.3,boltGlowMat); prev=pt; }
+  for (let k=0;k<3;k++) spawnPart(b.x,b.y,b.z,0xd6f7ff,rand(-3,3),rand(-1,3),rand(-3,3),0.1,0.25,6,true);
+}
+function updateBolts(dt){ for (let i=bolts.length-1;i>=0;i--){ const b=bolts[i]; b.life-=dt; if (b.life<=0){ scene.remove(b.m); bolts.splice(i,1); } } }
+function fireLightning(dm, forced){
+  let best = (forced && !forced.dead) ? forced : null;
+  if (!best){
+    let bestA=0.22;
+    for (const r of robots){ if (r.dead) continue; robotCenter(r,_c); _v.subVectors(_c,camera.position); const d=_v.length(); if (d>38||d<0.5) continue;
+      _v.divideScalar(d); const a=Math.acos(clamp(_v.dot(_fwd),-1,1)); if (a<bestA && !lineBlocked(camera.position,_c)){ bestA=a; best=r; } }
+  }
+  const start=_mz.clone();
+  if (!best){ drawBolt(start,_aim.clone()); return; }
+  const hitList=[best];
+  let cc=robotCenter(best,new THREE.Vector3());
+  drawBolt(start,cc.clone()); damageRobot(best,0.75*dm,_fwd,1.5);
+  let cur=best;
+  for (let k=0;k<2;k++){
+    let nxt=null, nd=8.5;
+    for (const r of robots){ if (r.dead || hitList.indexOf(r)>=0) continue; const d=robotCenter(r,_c).distanceTo(cc); if (d<nd){ nd=d; nxt=r; } }
+    if (!nxt) break;
+    const nc=robotCenter(nxt,new THREE.Vector3());
+    drawBolt(cc.clone().setY(cc.y+0.7), nc.clone().setY(nc.y+0.7)); damageRobot(nxt,0.5*dm,null); hitList.push(nxt); cc=nc; cur=nxt;
+  }
+}
+
+// --- freeze (Frys-stråle)
+const iceMat = new THREE.MeshLambertMaterial({color:0xaee9ff, transparent:true, opacity:0.45, emissive:0x2a6a8a, depthWrite:false});
+function freezeRobot(r){
+  if (r.dead) return;
+  const T=r.T;
+  if (T.boss){ if (r.freezeCd>0) return; r.freezeCd=5; }
+  r.frozen = T.boss ? 1.3 : 3.2; r.telegraph=0;
+  if (!r.ice){
+    const R=T.radius/T.scale, Hh=T.fly?1.3:T.top/T.scale;
+    const m=new THREE.Mesh(geo.box, iceMat); m.scale.set(R*2.1,Hh,R*2.1); m.position.y=T.fly?0:Hh/2; r.group.add(m); r.ice=m;
+  }
+  r.ice.visible=true;
+  robotCenter(r,_c3); popText(_c3.x,_c3.y+1.4,_c3.z,'❄️ FROSSET!','info',0.8);
+}
+
+// --- black hole (Sort hul): pulls robots in, hurts them, then KA-BLAM
+const vortices=[];
+function spawnVortex(pos){
+  pos.y=Math.max(pos.y,1.4);
+  const g=new THREE.Group(); g.position.copy(pos);
+  part(geo.sphere,new THREE.MeshBasicMaterial({color:0x05000a}),1.1,1.1,1.1,0,0,0,g);
+  const ringM=new THREE.MeshBasicMaterial({color:0xb24dff,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const r1=new THREE.Mesh(new THREE.RingGeometry(1.3,2.7,40), ringM); r1.rotation.x=-Math.PI/2+0.3; g.add(r1);
+  const r2m=ringM.clone(); r2m.opacity=0.45;
+  const r2=new THREE.Mesh(new THREE.RingGeometry(1.7,3.6,40), r2m); r2.rotation.x=-Math.PI/2-0.25; g.add(r2);
+  g.scale.setScalar(0.01); scene.add(g);
+  vortices.push({g,r1,r2,pos:pos.clone(),t:0,dur:3.2});
+  SFX.vortex(); shake=Math.max(shake,0.35);
+  popText(pos.x,pos.y+3,pos.z,'SLUUURP!','kill',1.2);
+}
+function updateVortices(dt){
+  for (let i=vortices.length-1;i>=0;i--){
+    const v=vortices[i]; v.t+=dt;
+    v.r1.rotation.z+=dt*5; v.r2.rotation.z-=dt*3.5;
+    v.g.scale.setScalar(Math.min(1,v.t/0.3)*(1+Math.sin(v.t*12)*0.05));
+    for (let k=0;k<2;k++){ const a=rand(0,6.28), rr=rand(5,10);
+      spawnPart(v.pos.x+Math.cos(a)*rr, v.pos.y+rand(-1.5,1.5), v.pos.z+Math.sin(a)*rr, pick([0xb24dff,0x7a2cff,0xffffff]), -Math.cos(a)*rr*1.7, 0, -Math.sin(a)*rr*1.7, 0.18, 0.55, 0, true); }
+    for (const r of robots.slice()){
+      if (r.dead) continue;
+      const dx=v.pos.x-r.pos.x, dz=v.pos.z-r.pos.z, d=Math.hypot(dx,dz)||0.01;
+      if (d<16){
+        const pull=(r.T.boss?1.2:10)*(1-d/16)+(r.T.boss?0.4:3);
+        if (d>1.2){ r.pos.x+=dx/d*pull*dt; r.pos.z+=dz/d*pull*dt; }
+        if (r.T.fly) r.pos.y+=(v.pos.y-r.pos.y)*Math.min(1,dt*2);
+        if (d<4) damageRobot(r,(r.T.boss?3:7)*dt*dmgMult(),null);
+      }
+    }
+    if (v.t>=v.dur){
+      explode(v.pos.clone(), 7.5, 12*dmgMult());
+      popText(v.pos.x,v.pos.y+2,v.pos.z,'KA-BLAM!','kill',1.2);
+      scene.remove(v.g); vortices.splice(i,1);
+    }
+  }
+}
+
+// --- bomb robot explosion (hurts everything around it, also other robots!)
+function bomberBlast(r, self){
+  if (r.blasted) return; r.blasted=true;
+  robotCenter(r,_c3); const pos=_c3.clone();
+  spawnFlash(pos,5,0xff7a1f); spawnFlash(pos,2.5,0xffffff);
+  for (let i=0;i<30;i++) spawnPart(pos.x,pos.y,pos.z,pick([0xff7a1f,0xffd23f,0x333333]),rand(-9,9),rand(3,12),rand(-9,9),rand(0.15,0.4),rand(0.6,1.2));
+  SFX.boom();
+  const pd=Math.hypot(pos.x-player.pos.x, pos.y-(player.pos.y+0.9), pos.z-player.pos.z);
+  shake=Math.max(shake, clamp(1-pd/20,0,0.8));
+  if (pd<4.8) hurtPlayer(22*(1-pd/6), pos);
+  robots.slice().forEach(o=>{ if (o===r || o.dead) return; robotCenter(o,_c); const d=_c.distanceTo(pos);
+    if (d<4.5+o.radius){ _v.subVectors(_c,pos); _v.y=0; if (_v.lengthSq()<0.001) _v.set(1,0,0); _v.normalize(); damageRobot(o, 6*(1-0.5*Math.min(1,d/4.5)), _v, 10); } });
+  if (self){ popText(pos.x,pos.y+1,pos.z,'KABOOM!','kill',1); removeRobot(r); }
 }
 function explode(pos, radius, dmg){
   spawnFlash(pos, radius*0.9, 0x9dff6a); spawnFlash(pos, radius*0.5, 0xffffff);
@@ -1338,6 +1581,7 @@ function damageRobot(r, dmg, dir, kb, src){
     if (!r.plinkT || r.plinkT<game.time){ r.plinkT=game.time+0.7; robotCenter(r,_c3); popText(_c3.x,_c3.y+1.3,_c3.z,'PLING! 🛡️','info',0.6); tone(2100,0.05,'square',0.05); }
     return;
   }
+  if (r.frozen>0) dmg*=2;
   r.hp-=dmg; r.flash=1; hitT=0.12; SFX.hit();
   if (!r.T.boss && dir){ const k=(kb||3)/(r.type==='tank'?3:1); r.vel.x+=dir.x*k; r.vel.z+=dir.z*k; }
   if (r.hp<=0) killRobot(r);
@@ -1349,7 +1593,10 @@ function killRobot(r){
   for (let i=0;i<(T.boss?70:18);i++) spawnPart(c.x+rand(-0.3,0.3)*big,c.y,c.z+rand(-0.3,0.3)*big, pick([T.color,T.color,0x9aa3b5,0x2b2f3a,0xffc928]), rand(-7,7)*big*0.7,rand(3,11),rand(-7,7)*big*0.7, rand(0.12,0.35)*(T.boss?2:1), rand(0.8,1.7));
   spawnFlash(c, T.boss?9:2.6, 0xfff2a8);
   SFX.robotDie();
-  popText(c.x,c.y+1,c.z, pick(KILL_WORDS), 'kill', 0.9);
+  const wasFrozen = r.frozen>0;
+  if (wasFrozen) for (let i=0;i<16;i++) spawnPart(c.x,c.y,c.z,pick([0xe6fbff,0xaee9ff,0xffffff]),rand(-6,6),rand(2,9),rand(-6,6),rand(0.12,0.3),rand(0.6,1.2));
+  popText(c.x,c.y+1,c.z, wasFrozen?'KNUST! ❄️':pick(KILL_WORDS), 'kill', 0.9);
+  if (T.bomber) bomberBlast(r,false);
   if (Math.random()<0.3) popText(c.x,c.y+2.4,c.z, pick(DEATH_LINES), 'say', 1.7);
   // combo + score
   if (game.time-game.lastKill<2.5) game.combo=Math.min(game.combo+1,10); else game.combo=1;
@@ -1451,7 +1698,7 @@ const PU = {
 const puTex = {};
 function emojiTex(e){ return new THREE.CanvasTexture(makeCanvas(128,128,(g)=>{ g.font='90px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,64,72); })); }
 function dropPickup(x,z,type){
-  if (!type){ const r=Math.random(); type = r<0.35?'heart':r<0.6?'turbo':r<0.8?'shield':'ammo'; if (type==='ammo' && !upg.shotgun && !upg.bazooka) type='heart'; }
+  if (!type){ const r=Math.random(); type = r<0.35?'heart':r<0.6?'turbo':r<0.8?'shield':'ammo'; if (type==='ammo' && !anyWeapon()) type='heart'; }
   if (!puTex[type]) puTex[type]=emojiTex(PU[type].emoji);
   const g=new THREE.Group();
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puTex[type], transparent:true})); sp.scale.setScalar(1.5); sp.position.y=1.3; g.add(sp);
@@ -1477,7 +1724,7 @@ function applyPickup(t){
   if (t==='heart') player.hp=Math.min(player.maxHp, player.hp+35);
   else if (t==='turbo') player.turbo=8;
   else if (t==='shield') player.shield=7;
-  else if (t==='ammo'){ if (upg.shotgun) player.ammo[1]=Math.min(WEAPONS[1].maxAmmo, player.ammo[1]+15); if (upg.bazooka) player.ammo[2]=Math.min(WEAPONS[2].maxAmmo, player.ammo[2]+4); renderWeapons(); }
+  else if (t==='ammo'){ for (let i=1;i<WEAPONS.length;i++) if (weaponUnlocked(i)) player.ammo[i]=Math.min(WEAPONS[i].maxAmmo, player.ammo[i]+Math.ceil(WEAPONS[i].maxAmmo/2)); renderWeapons(); }
 }
 
 // ================= FLOATING TEXT =================
@@ -1502,17 +1749,23 @@ function updateTexts(dt){
 }
 
 // ================= WEAPONS =================
-function weaponUnlocked(i){ return i===0 || (i===1 && upg.shotgun>0) || (i===2 && upg.bazooka>0); }
+function weaponUnlocked(i){ return i===0 || (!!WEAPONS[i] && (upg[WEAPONS[i].upg]||0)>0); }
+function anyWeapon(){ for (let i=1;i<WEAPONS.length;i++) if (weaponUnlocked(i)) return true; return false; }
+function unlockWeapon(id){ upg[id]=Math.max(1,upg[id]||0); const i=WEAPONS.findIndex(w=>w.upg===id); if (i>0) player.ammo[i]=WEAPONS[i].maxAmmo; renderWeapons(); }
+let wnameTimer=null;
 function switchWeapon(i){
-  if (i===player.weapon) return;
-  if (!weaponUnlocked(i)){ showTip('🔒 '+WEAPONS[i].name+' kan købes i værkstedet efter bølgen!', 2200); SFX.empty(); return; }
+  if (i===player.weapon || !WEAPONS[i]) return;
+  if (!weaponUnlocked(i)){ showTip('🔒 '+WEAPONS[i].icon+' '+WEAPONS[i].name+' er låst. Vind det i en mission eller køb det i værkstedet!', 2400); SFX.empty(); return; }
   player.weapon=i; gunSwitchT=0.25; SFX.sw();
   guns.forEach((g,k)=>g.visible=k===i);
   mflash.material.color.setHex(guns[i].userData.flash);
   renderWeapons();
+  const el=$('wname'); el.textContent=WEAPONS[i].icon+' '+WEAPONS[i].name; el.classList.add('show');
+  clearTimeout(wnameTimer); wnameTimer=setTimeout(()=>el.classList.remove('show'),1100);
 }
 function cycleWeapon(dir){
-  for (let k=1;k<=3;k++){ const i=(player.weapon+dir*k+3)%3; if (weaponUnlocked(i)){ switchWeapon(i); return; } }
+  const n=WEAPONS.length;
+  for (let k=1;k<=n;k++){ const i=((player.weapon+dir*k)%n+n)%n; if (weaponUnlocked(i)){ switchWeapon(i); return; } }
 }
 const _fwd=new THREE.Vector3(), _mz=new THREE.Vector3(), _aim=new THREE.Vector3(), _dir=new THREE.Vector3();
 function aimDistance(o,d){
@@ -1522,12 +1775,14 @@ function aimDistance(o,d){
   for (const r of robots){ robotCenter(r,_c); const t=raySphere(o,d,_c,r.radius*1.15); if (t>0 && t<best) best=t; }
   return best;
 }
-function tryFire(){
-  if (player.fireCd>0 || gunSwitchT>0.1) return;
+function tryFire(targetPoint, targetRobot){
+  if (player.fireCd>0 || gunSwitchT>0.1) return false;
   const w=player.weapon;
-  if (w>0 && player.ammo[w]<=0){ SFX.empty(); player.fireCd=0.35; showTip('Tom for skud! Find 💥 eller vent til næste bølge', 2000); switchWeapon(0); return; }
+  if (w>0 && player.ammo[w]<=0){ SFX.empty(); player.fireCd=0.35; showTip('Tom for '+WEAPONS[w].name+'! Find 💥 eller køb ammo i værkstedet', 2000); switchWeapon(0); return false; }
   camera.updateMatrixWorld();
   _fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
+  if (targetPoint) _aim.copy(targetPoint);
+  else {
   const dist=aimDistance(camera.position,_fwd);
   _aim.copy(camera.position).addScaledVector(_fwd, Math.max(dist,2));
   if (IS_TOUCH){ // gentle aim assist on phones: snap to a robot close to the crosshair
@@ -1538,6 +1793,7 @@ function tryFire(){
       if (a<bestA && !lineBlocked(camera.position,_c)){ bestA=a; _c2.copy(_c); found=true; }
     }
     if (found) _aim.copy(_c2);
+  }
   }
   const gun=guns[w]; gun.updateMatrixWorld(true);
   _mz.copy(gun.userData.muzzle); gun.localToWorld(_mz); _mz.applyMatrix4(camera.matrixWorld);
@@ -1551,12 +1807,23 @@ function tryFire(){
     player.fireCd = 0.2/(1+0.35*(upg.firerate||0))*turbo; recoil=0.6; SFX.pistol();
   } else if (w===1){
     for (let i=0;i<8;i++){ const d=_dir.clone(); d.x+=rand(-0.08,0.08); d.y+=rand(-0.06,0.06); d.z+=rand(-0.08,0.08); d.normalize(); spawnProj('confetti', _mz, d, 62, 0.85*dm); }
-    player.ammo[1]--; player.fireCd=0.7*turbo; recoil=1.4; SFX.shotgun(); shake=Math.max(shake,0.12); renderWeapons();
-  } else {
+    player.fireCd=0.7*turbo; recoil=1.4; SFX.shotgun(); shake=Math.max(shake,0.12);
+  } else if (w===2){
     spawnProj('rocket', _mz, _dir, 36, 0);
-    player.ammo[2]--; player.fireCd=1.0*turbo; recoil=2; SFX.bazooka(); shake=Math.max(shake,0.15); renderWeapons();
+    player.fireCd=1.0*turbo; recoil=2; SFX.bazooka(); shake=Math.max(shake,0.15);
+  } else if (w===3){
+    fireLightning(dm, targetRobot); player.fireCd=0.09*turbo; recoil=0.25; SFX.zap();
+  } else if (w===4){
+    spawnProj('ice', _mz, _dir, 55, 0.6*dm); player.fireCd=0.32*turbo; recoil=0.7; SFX.ice();
+  } else if (w===5){
+    const v=_dir.clone().multiplyScalar(21); v.y+=6; const spd=v.length();
+    spawnProj('bomb', _mz, v.divideScalar(spd), spd, 0, {grav:22, life:1.9}); player.fireCd=0.8*turbo; recoil=1.2; SFX.throwB();
+  } else if (w===6){
+    spawnProj('hole', _mz, _dir, 18, 0, {life:1.4}); player.fireCd=1.4*turbo; recoil=1.8; SFX.bazooka(); shake=Math.max(shake,0.2);
   }
+  if (w>0){ player.ammo[w]--; renderWeapons(); }
   mflashT=0.05;
+  return true;
 }
 
 // ================= PLAYER =================
@@ -1748,6 +2015,7 @@ function updatePlayer(dt){
   const bx = moving ? Math.sin(bobT*0.5)*0.014 : 0, by = moving ? Math.abs(Math.cos(bobT*0.5))*0.012 : Math.sin(game.time*2)*0.004;
   g.position.set(base.x+bx-swayX, base.y+by-gunSwitchT*1.2-recoil*0.012+swayY, base.z+recoil*0.06);
   g.rotation.x = recoil*0.12; g.rotation.z = -swayX*1.5;
+  if (g.userData.spin) g.userData.spin.rotation.z += dt*6;
   mflashT=Math.max(0,mflashT-dt);
   mflash.visible = mflashT>0;
   if (mflash.visible){ _mz.copy(g.userData.muzzle); g.localToWorld(_mz); mflash.position.copy(_mz); mflash.material.rotation=Math.random()*6; mflash.scale.setScalar(0.22+Math.random()*0.12); }
@@ -1763,10 +2031,12 @@ const WAVE_TEXT = {
 const WAVE_RANDOM = ['Robotterne er blevet endnu mere sure!','Kan du klare den, Pellemand?','Byen har brug for dig!','De vil have ALT isen! 🍦','Flere robotter end nogensinde!'];
 function buildQueue(n){
   const q=[]; const boss = n%5===0;
-  const count = boss ? Math.min(4+n, 20) : Math.min(5+n*2, 34);
-  const w = { mini:10, skyder: n>=2?4+n*0.5:0, drone: n>=3?2+n*0.4:0, tank: n>=4?1+n*0.25:0 };
-  const tot = w.mini+w.skyder+w.drone+w.tank;
-  for (let i=0;i<count;i++){ let r=Math.random()*tot, t='mini'; for (const k of ['mini','skyder','drone','tank']){ if (r<w[k]){ t=k; break; } r-=w[k]; } q.push(t); }
+  const f = DIFF[game.diff].count;
+  const count = Math.min(Math.round((boss ? 4+n : 5+n*2)*f), 45);
+  const w = { mini:10, skyder: n>=2?4+n*0.5:0, drone: n>=3?2+n*0.4:0, tank: n>=4?1+n*0.25:0, bombe: n>=3?2+n*0.3:0 };
+  const kinds = ['mini','skyder','drone','tank','bombe'];
+  const tot = kinds.reduce((s,k)=>s+w[k],0);
+  for (let i=0;i<count;i++){ let r=Math.random()*tot, t='mini'; for (const k of kinds){ if (r<w[k]){ t=k; break; } r-=w[k]; } q.push(t); }
   if (n===2) q.splice(1,0,'skyder');
   if (n===3) q.splice(1,0,'drone');
   if (n===4) q.splice(2,0,'tank');
@@ -1776,9 +2046,7 @@ function buildQueue(n){
 function startWave(n){
   game.wave=n; game.queue=buildQueue(n); game.spawnT=2.0; game.waveDone=false; game.magnetAll=false;
   game.spawnInterval=Math.max(0.55, 1.6-n*0.08); game.cap=Math.min(6+n, 18);
-  if (upg.shotgun) player.ammo[1]=WEAPONS[1].maxAmmo;
-  if (upg.bazooka) player.ammo[2]=WEAPONS[2].maxAmmo;
-  renderWeapons();
+  refillAmmo();
   const boss=n%5===0;
   announce(boss?'BOSS-BØLGE!':'BØLGE '+n, boss?'MEGA-BOTTEN ER LANDET!!! 😱':(WAVE_TEXT[n]||pick(WAVE_RANDOM)), 2800);
   SFX.waveStart();
@@ -1786,7 +2054,7 @@ function startWave(n){
   if (n===1){ game.events.push({at:T+4, fn:()=>showTip('💡 Hold venstre musetast nede for at skyde!', 4000)});
               game.events.push({at:T+14, fn:()=>showTip('💡 Hop på de grønne trampoliner! Der er mønter på tagene!', 5000)}); }
   if (n===2) game.events.push({at:T+5, fn:()=>showTip('💡 Når robotternes øjne blinker HVIDT, skyder de. Hop til siden!', 5000)});
-  if (n===3) game.events.push({at:T+5, fn:()=>showTip('💡 Dronerne flyver. Sigt op!', 4000)});
+  if (n===3) game.events.push({at:T+5, fn:()=>showTip('💡 Dronerne flyver. Sigt op! Pas på BOMBE-BOTS 💣: skyd dem langt væk fra dig!', 5000)});
   if (boss) game.events.push({at:T+6, fn:()=>showTip('💡 Når MEGA-BOTTEN hopper, så HOP over chokbølgen!', 5000)});
 }
 function updateWaves(dt){
@@ -1812,11 +2080,16 @@ function openShop(){
 }
 const SHOP = [
   {id:'heal',    icon:'❤️', name:'Fyld energi',        desc:'Få al din energi tilbage.', max:Infinity, noLevel:true, cost:()=>10, ok:()=>player.hp<player.maxHp, full:()=>'Energi er fuld', buy(){ player.hp=player.maxHp; }},
-  {id:'ammo',    icon:'💥', name:'Fyld ammo',          desc:'Fuld ammo til Konfetti-kanonen og Slim-bazookaen.', max:Infinity, noLevel:true, cost:()=>10,
-    ok:()=>(upg.shotgun&&player.ammo[1]<WEAPONS[1].maxAmmo)||(upg.bazooka&&player.ammo[2]<WEAPONS[2].maxAmmo), full:()=>(upg.shotgun||upg.bazooka)?'Ammo er fuld':'Ingen våben endnu', buy(){ refillAmmo(); }},
-  {id:'shotgun', icon:'🎉', name:'Konfetti-kanon',     desc:'Skyder 8 konfetti-kugler på én gang. Tast 2.', max:1, cost:()=>40, buy(){ player.ammo[1]=WEAPONS[1].maxAmmo; }},
-  {id:'bazooka', icon:'🚀', name:'Slim-bazooka',       desc:'KÆMPE slim-eksplosioner! Tast 3. Skyd ned foran dig for at flyve!', max:1, cost:()=>70, buy(){ player.ammo[2]=WEAPONS[2].maxAmmo; }},
-  {id:'firerate',icon:'⚡', name:'Turbo-blaster',      desc:'Splat-blasteren skyder hurtigere.', max:3, cost:l=>25+l*20},
+  {id:'ammo',    icon:'💥', name:'Fyld ammo',          desc:'Fuld ammo til alle dine våben.', max:Infinity, noLevel:true, cost:()=>10,
+    ok:()=>{ for (let i=1;i<WEAPONS.length;i++) if (weaponUnlocked(i) && player.ammo[i]<WEAPONS[i].maxAmmo) return true; return false; },
+    full:()=>anyWeapon()?'Ammo er fuld':'Ingen våben endnu', buy(){ refillAmmo(); }},
+  {id:'shotgun', icon:'🎉', name:'Konfetti-kanon',     desc:'Skyder 8 konfetti-kugler på én gang. Tast 2.', max:1, cost:()=>40, buy(){ unlockWeapon('shotgun'); }},
+  {id:'bazooka', icon:'🚀', name:'Slim-bazooka',       desc:'KÆMPE slim-eksplosioner! Tast 3. Skyd ned foran dig for at flyve!', max:1, cost:()=>70, buy(){ unlockWeapon('bazooka'); }},
+  {id:'frys',    icon:'❄️', name:'Frys-stråle',        desc:'Fryser robotter fast. Frosne robotter tager DOBBELT skade! Tast 5.', max:1, cost:()=>60, buy(){ unlockWeapon('frys'); }},
+  {id:'bombe',   icon:'💣', name:'Boing-bomber',       desc:'Bomber der hopper rundt og eksploderer med et brag! Tast 6.', max:1, cost:()=>75, buy(){ unlockWeapon('bombe'); }},
+  {id:'lyn',     icon:'⚡', name:'Lyn-kanon',          desc:'Lynet hopper fra robot til robot! Tast 4.', max:1, cost:()=>90, buy(){ unlockWeapon('lyn'); }},
+  {id:'hul',     icon:'🌀', name:'Sort hul',           desc:'Suger alle robotter ind og eksploderer med et KÆMPE brag! Tast 7.', max:1, cost:()=>140, buy(){ unlockWeapon('hul'); }},
+  {id:'firerate',icon:'🔥', name:'Turbo-blaster',      desc:'Splat-blasteren skyder hurtigere.', max:3, cost:l=>25+l*20},
   {id:'damage',  icon:'🧪', name:'Mega-slim',          desc:'Alle våben gør mere skade.', max:3, cost:l=>35+l*25},
   {id:'maxhp',   icon:'💪', name:'Stærkere Pellemand', desc:'+25 ekstra energi.', max:4, cost:l=>30+l*20, buy(){ player.maxHp+=25; player.hp=player.maxHp; }},
   {id:'double',  icon:'🦘', name:'Dobbelt-hop',        desc:'Hop én gang til oppe i luften.', max:1, cost:()=>35},
@@ -1834,7 +2107,7 @@ function renderShop(){
     const can = !maxed && usable && game.coins>=cost;
     const card=document.createElement('div'); card.className='item'+(maxed?' maxed':'');
     let pips=''; if (!it.noLevel && it.max>1){ for (let i=0;i<it.max;i++) pips+=`<i class="${i<lvl?'on':''}"></i>`; }
-    card.innerHTML=`<div class="ih"><span class="ico">${it.icon}</span><div><b>${it.name}</b><div class="pips">${pips}</div></div></div><p>${it.desc}</p>`;
+    card.innerHTML=`<div class="ih"><span class="ico">${it.icon}</span><div><b>${it.name}</b><div class="pips">${pips}</div></div></div><p>${kTxt(it.desc)}</p>`;
     const btn=document.createElement('button'); btn.className='buy';
     btn.innerHTML = maxed ? (it.max===1?'✔ Købt':'MAX') : (!usable ? (it.full?it.full():'Fuld') : `<span class="coin sm"></span> ${cost}`);
     btn.disabled=!can;
@@ -1861,30 +2134,34 @@ const MISSIONS=[
           {type:'goto', car:'ice', at:[-30,58], text:'Kør isbilen hen til *garagen*', harass:{mini:4}}]},
   {title:'Is-tyven', giver:'ib', at:[-12,20], reward:50,
    brief:'En tyve-robot har stjålet 100 is fra min isbil! Den løber mod portalen. Fang den, før den slipper væk! Tip: en bil er hurtigere end dine ben!',
-   steps:[{type:'chase', text:'Fang *is-tyven*, før den når portalen!', start:[3,30], path:[[2,14],[14,2],[42,0],[42,-62],[60,-62]]}]},
+   steps:[{type:'chase', text:'Fang *is-tyven*, før den når portalen!', start:[3,30], path:[[2,14],[14,2],[42,0],[42,-62],[60,-62]]}],
+   unlock:'frys', doneText:'Du reddede isen! Tag min FRYS-STRÅLE ❄️. Den er bygget af min gamle is-fryser. Frosne robotter tager DOBBELT skade! (Tast 5)'},
   {title:'Reservedele', giver:'mo', at:[18,24], reward:40, unlock:'shotgun',
    brief:'Robotterne har smadret mit værksted! Find 8 tandhjul rundt i byen. Nogle ligger oppe på tagene, så brug trampolinerne!',
-   steps:[{type:'collect', emoji:'⚙️', text:'Find alle *tandhjulene* ⚙️ (se kortet)', time:120,
+   steps:[{type:'collect', emoji:'⚙️', text:'Find alle *tandhjulene* ⚙️ (se kortet)', time:105,
            items:[[20,0,-14],[-22,0,-18],[14,'roof',-50],[-40,0,40],[-13,'roof',50],[40,0,45],[58,0,30],[30,'roof',-28]]}],
-   doneText:'Tusind tak, Pellemand! Som belønning får du min KONFETTI-KANON! Tryk 2 for at bruge den.'},
-  {title:'Drone-angreb', giver:'mayor', at:[-18,-20], reward:50,
-   brief:'Flyvende droner angriber byen! Skyd dem ned, men pas på, for de skyder igen!',
-   steps:[{type:'kill', text:'Skyd *dronerne* ned (sigt op!)', spawn:{drone:5, skyder:2}, at:[0,-38], spread:16}]},
+   doneText:'Tusind tak, Pellemand! Som belønning får du min KONFETTI-KANON 🎉! (Tast 2)'},
+  {title:'Drone-angreb', giver:'mayor', at:[-18,-20], reward:50, unlock:'bombe',
+   brief:'Flyvende droner angriber byen, og de har taget BOMBE-BOTS med! Skyd bombe-bots på lang afstand, for de eksploderer!',
+   steps:[{type:'kill', text:'Skyd *dronerne* og *bombe-bots* (sigt op!)', spawn:{drone:5, skyder:2, bombe:3}, at:[0,-38], spread:16}],
+   doneText:'Dronerne er væk! Byen giver dig BOING-BOMBERNE 💣. De hopper rundt og eksploderer! (Tast 6)'},
   {title:'Is-ræset', giver:'ib', at:[2,40], reward:60,
    brief:'Nu skal vi have det sjovt! Find en bil, og kør gennem alle de gule ringe, før tiden løber ud!',
    steps:[{type:'enter', text:'Find en *bil* og sæt dig ind (tryk E)'},
-          {type:'race', text:'Kør gennem de *gule ringe*!', time:85, cps:[[0,52],[-30,62],[-62,30],[-40,0],[-40,-44],[0,-46],[34,-45],[62,0],[14,0]]}]},
-  {title:'Forsvar isfabrikken', giver:'ib', at:[-20,34], reward:70,
+          {type:'race', text:'Kør gennem de *gule ringe*!', time:78, cps:[[0,52],[-30,62],[-62,30],[-40,0],[-40,-44],[0,-46],[34,-45],[62,0],[14,0]]}]},
+  {title:'Forsvar isfabrikken', giver:'ib', at:[-20,34], reward:70, unlock:'lyn',
    brief:'Robotterne angriber min isfabrik! Stop dem, før de ødelægger den. Hele byens is afhænger af dig!',
-   steps:[{type:'protect', text:'Beskyt *isfabrikken*! Skrot robotterne, før de når den', at:[-21,42], waves:[{mini:5},{mini:4,skyder:2},{tank:2,mini:4}]}]},
+   steps:[{type:'protect', text:'Beskyt *isfabrikken*! Skrot robotterne, før de når den', at:[-21,42], waves:[{mini:5},{mini:4,skyder:2,bombe:2},{tank:2,mini:4,bombe:2}]}],
+   doneText:'Isfabrikken er reddet! Her er LYN-KANONEN ⚡. Lynet hopper fra robot til robot! (Tast 4)'},
   {title:'Løbske tromle-bots', giver:'prof', at:[40,12], reward:60, unlock:'bazooka',
    brief:'Ups! Mine tromle-bots er løbet løbsk! De er MEGA stærke. Kan du skrotte dem?',
-   steps:[{type:'kill', text:'Skrot de *løbske tromle-bots*', spawn:{tank:3, mini:4}, at:[42,40], spread:12}],
-   doneText:'Fantastisk! Du har fortjent min hemmelige opfindelse: SLIM-BAZOOKAEN! Tryk 3 for at bruge den.'},
-  {title:'Panser-robotter', giver:'mo', at:[-30,12], reward:60,
+   steps:[{type:'kill', text:'Skrot de *løbske tromle-bots*', spawn:{tank:3, mini:4, bombe:2}, at:[42,40], spread:12}],
+   doneText:'Fantastisk! Du har fortjent min hemmelige opfindelse: SLIM-BAZOOKAEN 🚀! (Tast 3)'},
+  {title:'Panser-robotter', giver:'mo', at:[-30,12], reward:60, unlock:'hul',
    brief:'Nye panser-robotter! Slim preller bare af dem. Den eneste måde at skrotte dem på er at KØRE DEM NED! 🚗',
    steps:[{type:'enter', text:'Find en *bil* og sæt dig ind (tryk E)'},
-          {type:'kill', text:'Kør *panser-robotterne* ned med bilen!', spawn:{mini:6}, at:[28,-12], spread:10, carOnly:true}]},
+          {type:'kill', text:'Kør *panser-robotterne* ned med bilen!', spawn:{mini:6}, at:[28,-12], spread:10, carOnly:true}],
+   doneText:'Wow! Til den sidste kamp får du mit hemmelige våben: SORT HUL 🌀. Det suger robotterne ind! (Tast 7)'},
   {title:'MEGA-BOTTEN', giver:'mayor', at:[0,-17], reward:200,
    brief:'Det er nu, Pellemand! Robotternes konge, MEGA-BOTTEN, er landet. Han vil have AL isen. Kun du kan stoppe ham!',
    steps:[{type:'boss', text:'Skrot *MEGA-BOTTEN*! Hop over chokbølgerne!', at:[-2,-38]}]}
@@ -1957,7 +2234,8 @@ function portalNear(x,z){
 function missionRobots(){ let n=0; for (const r of robots) if (r.mission && !r.dead) n++; return n; }
 function poofRobot(r){ robotCenter(r,_c3); for (let i=0;i<10;i++) spawnPart(_c3.x,_c3.y,_c3.z,pick([0xb04dff,0xffffff]),rand(-4,4),rand(1,5),rand(-4,4),0.2,0.6,4,true); removeRobot(r); }
 function removeAmbient(){ robots.slice().forEach(r=>{ if (!r.mission) poofRobot(r); }); eprojs.forEach(p=>scene.remove(p.m)); eprojs.length=0; }
-function refillAmmo(){ if (upg.shotgun) player.ammo[1]=WEAPONS[1].maxAmmo; if (upg.bazooka) player.ammo[2]=WEAPONS[2].maxAmmo; renderWeapons(); }
+function refillAmmo(){ for (let i=1;i<WEAPONS.length;i++) if (weaponUnlocked(i)) player.ammo[i]=WEAPONS[i].maxAmmo; renderWeapons(); }
+function scaleSpec(spec){ const f=DIFF[game.diff].count, o={}; for (const k in spec) o[k]=Math.max(1,Math.round(spec[k]*(k==='tank'?Math.min(f,1.35):f))); return o; }
 function forceExitCar(){ const c=player.driving; if (!c) return; c.driver.visible=false; c.speed=0; c.steer=0; setCarCollider(c); player.driving=null; $('hud').classList.remove('driving'); engineStop(); }
 function iceCar(){ return cars.find(c=>c.ice); }
 function nearestCarTo(x,z){ let b=null, bd=1e9; for (const c of cars){ const d=Math.hypot(c.x-x,c.z-z); if (d<bd){ bd=d; b=c; } } return b; }
@@ -2024,8 +2302,8 @@ function setupStep(s){
   const sd = story.sd = {s};
   setObjective(s.text);
   if (s.time) sd.time = s.time*(game.diff==='let'?1.3:1);
-  if (s.type==='kill'){ sd.queue=expand(s.spawn); sd.total=sd.queue.length; sd.spawnT=0; }
-  else if (s.type==='goto'){ if (s.harass) expand(s.harass).forEach(t=>{ const r=spawnAround(t,player.pos.x,player.pos.z,26); r.mission=true; }); }
+  if (s.type==='kill'){ sd.queue=expand(s.carOnly ? s.spawn : scaleSpec(s.spawn)); sd.total=sd.queue.length; sd.spawnT=0; }
+  else if (s.type==='goto'){ if (s.harass) expand(scaleSpec(s.harass)).forEach(t=>{ const r=spawnAround(t,player.pos.x,player.pos.z,26); r.mission=true; }); }
   else if (s.type==='collect'){
     sd.total=s.items.length; sd.got=0;
     s.items.forEach(([x,y,z])=>{
@@ -2041,7 +2319,7 @@ function setupStep(s){
   else if (s.type==='race'){ sd.ci=0; }
   else if (s.type==='protect'){
     const k=buildKiosk(s.at[0],s.at[1]); k.max=k.hp=(game.diff==='let'?150:100); sd.kiosk=k;
-    sd.wave=0; sd.queue=expand(s.waves[0]); sd.spawnT=2; sd.betweenT=0;
+    sd.wave=0; sd.queue=expand(scaleSpec(s.waves[0])); sd.spawnT=2; sd.betweenT=0;
     $('bossWrap').classList.remove('hidden'); $('bossName').textContent='ISFABRIKKEN 🍦'; $('bossFill').style.width='100%';
   }
   else if (s.type==='boss'){ const r=spawnRobot('boss',{x:s.at[0],z:s.at[1]}); r.mission=true; addArrow(r); sd.boss=r; }
@@ -2052,8 +2330,8 @@ function updateStory(dt){
     setObjective(story.idx<MISSIONS.length ? 'Gå hen til *'+GIVERS[MISSIONS[story.idx].giver].icon+'* (se kortet) for at starte næste mission' : 'Alle missioner klaret! 🏆 Kør frit rundt i byen');
     story.ambT-=dt;
     if (story.ambT<=0){
-      story.ambT=6; const max=2+Math.floor(story.idx/3);
-      if (robots.length<max){ const pool=['mini','mini']; if (story.idx>=2) pool.push('skyder'); if (story.idx>=5) pool.push('drone'); if (story.idx>=8) pool.push('tank'); spawnRobot(pick(pool)); }
+      story.ambT=5; const max=Math.round((2+story.idx/2)*DIFF[game.diff].count);
+      if (robots.length<max){ const pool=['mini','mini']; if (story.idx>=2) pool.push('skyder'); if (story.idx>=3) pool.push('bombe'); if (story.idx>=5) pool.push('drone'); if (story.idx>=8) pool.push('tank'); spawnRobot(pick(pool)); }
     }
     if (misMark.visible){
       const d=Math.hypot(player.pos.x-misMark.position.x, player.pos.z-misMark.position.z);
@@ -2072,7 +2350,7 @@ function updateStory(dt){
   switch (s.type){
     case 'kill': {
       sd.spawnT-=dt;
-      if (sd.queue.length && sd.spawnT<=0 && missionRobots()<6){ const r=spawnAround(sd.queue.shift(),s.at[0],s.at[1],s.spread); r.mission=true; if (s.carOnly) r.carOnly=true; addArrow(r); sd.spawnT=0.5; }
+      if (sd.queue.length && sd.spawnT<=0 && missionRobots()<(game.diff==='let'?6:8)){ const r=spawnAround(sd.queue.shift(),s.at[0],s.at[1],s.spread); r.mission=true; if (s.carOnly) r.carOnly=true; addArrow(r); sd.spawnT=0.5; }
       const left=missionRobots()+sd.queue.length;
       story.progress='🎯 '+(sd.total-left)+'/'+sd.total;
       if (left===0) advanceStep();
@@ -2129,7 +2407,7 @@ function updateStory(dt){
       else if (missionRobots()===0){
         if (sd.wave<s.waves.length-1){
           sd.betweenT+=dt;
-          if (sd.betweenT>2){ sd.betweenT=0; sd.wave++; sd.queue=expand(s.waves[sd.wave]); sd.spawnT=1.5; announce('BØLGE '+(sd.wave+1)+'/'+s.waves.length,'Flere robotter på vej mod isfabrikken!',2200); }
+          if (sd.betweenT>2){ sd.betweenT=0; sd.wave++; sd.queue=expand(scaleSpec(s.waves[sd.wave])); sd.spawnT=1.5; announce('BØLGE '+(sd.wave+1)+'/'+s.waves.length,'Flere robotter på vej mod isfabrikken!',2200); }
         } else { advanceStep(); break; }
       }
       story.progress='🏭 Bølge '+(sd.wave+1)+'/'+s.waves.length;
@@ -2146,8 +2424,7 @@ function missionPassed(){
   cleanupMission(true);
   story.active=null; story.idx++;
   game.coins+=M.reward;
-  if (M.unlock==='shotgun' && !upg.shotgun){ upg.shotgun=1; player.ammo[1]=WEAPONS[1].maxAmmo; }
-  if (M.unlock==='bazooka' && !upg.bazooka){ upg.bazooka=1; player.ammo[2]=WEAPONS[2].maxAmmo; }
+  if (M.unlock && !weaponUnlocked(WEAPONS.findIndex(w=>w.upg===M.unlock))) unlockWeapon(M.unlock);
   renderWeapons(); saveStory();
   SFX.passed();
   announce('MISSION KLARET!', '+'+M.reward+' mønter'+(M.unlock?' · NYT VÅBEN! 🎁':''), 3200);
@@ -2272,6 +2549,9 @@ function clearWorld(){
   coins.forEach(c=>scene.remove(c.m)); coins.length=0;
   pickups.forEach(p=>scene.remove(p.g)); pickups.length=0;
   shockwaves.forEach(s=>scene.remove(s.m)); shockwaves.length=0;
+  vortices.forEach(v=>scene.remove(v.g)); vortices.length=0;
+  bolts.forEach(b=>scene.remove(b.m)); bolts.length=0;
+  aimLock=null; tapT=0; tapTarget=null;
   texts.forEach(t=>t.el.remove()); texts.length=0;
   game.boss=null; $('bossWrap').classList.add('hidden');
   resetCars();
@@ -2285,7 +2565,7 @@ function resetGame(){
   clearWorld();
   placeRoofCoins();
   upg={};
-  Object.assign(player, {yaw:0, pitch:0, onGround:true, groundT:0, airJumps:0, hp:100, maxHp:100, lastHurt:-99, invuln:0, turbo:0, shield:0, weapon:0, ammo:[Infinity,0,0], fireCd:0});
+  Object.assign(player, {yaw:0, pitch:0, onGround:true, groundT:0, airJumps:0, hp:100, maxHp:100, lastHurt:-99, invuln:0, turbo:0, shield:0, weapon:0, ammo:NO_AMMO(), fireCd:0});
   player.pos.set(0,0,22); player.vel.set(0,0,0);
   guns.forEach((g,k)=>g.visible=k===0); mflash.material.color.setHex(guns[0].userData.flash);
   Object.assign(game, {wave:0, score:0, coins:0, kills:0, combo:1, maxCombo:0, lastKill:-99, queue:[], waveDone:false, time:0, events:[], magnetAll:false});
@@ -2393,9 +2673,7 @@ addEventListener('keydown', e=>{
   if (e.code==='KeyE'){ if (player.driving) exitCar(); else { const c=nearestCar(); if (c) enterCar(c); } return; }
   if (player.driving) return;
   if (e.code==='Space') doJump();
-  else if (e.code==='Digit1') switchWeapon(0);
-  else if (e.code==='Digit2') switchWeapon(1);
-  else if (e.code==='Digit3') switchWeapon(2);
+  else if (/^Digit[1-7]$/.test(e.code)) switchWeapon(+e.code.charAt(5)-1);
   else if (e.code==='KeyQ') cycleWeapon(1);
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; });
@@ -2417,7 +2695,7 @@ addEventListener('resize', ()=>{
 });
 
 // ================= TOUCH CONTROLS (phones / tablets) =================
-const touchMove={x:0,y:0}; let touchFire=false, joyId=null, joyX=0, joyY=0, lookId=null, lookX=0, lookY=0;
+const touchMove={x:0,y:0}; let touchFire=false, joyId=null, joyX=0, joyY=0, lookId=null, lookX=0, lookY=0, lookT0=0, lookMoved=0, lookFromBtn=false;
 function resetTouch(){
   touchMove.x=touchMove.y=0; touchFire=false; joyId=null; lookId=null; keys.Space=false;
   const jb=$('joyBase'); if (jb) jb.style.display='none';
@@ -2430,6 +2708,8 @@ function lookBy(dx,dy){
   player.yaw-=dx*k; player.pitch=clamp(player.pitch-dy*k,-1.5,1.5);
   swayX=clamp(swayX+dx*0.0004,-0.04,0.04); swayY=clamp(swayY+dy*0.0004,-0.04,0.04);
 }
+function renderAuto(){ const b=$('btnAuto'); b.textContent='🎯 Auto-skyd: '+(autoFire?'TIL':'FRA'); b.classList.toggle('off',!autoFire); }
+$('btnAuto').addEventListener('click', ()=>{ autoFire=!autoFire; store.set('pm_autofire',autoFire); renderAuto(); });
 $('dlgEbtn').addEventListener('click', ()=>closeDialog('e'));
 $('dlgQwrap').addEventListener('click', ()=>closeDialog('q'));
 if (IS_TOUCH){
@@ -2442,7 +2722,7 @@ if (IS_TOUCH){
         joyId=t.identifier; joyX=t.clientX; joyY=t.clientY;
         const jb=$('joyBase'); jb.style.left=joyX+'px'; jb.style.top=joyY+'px'; jb.style.display='block';
         $('joyKnob').style.transform='translate(0px,0px)'; $('joyHint').style.display='none';
-      } else if (lookId===null){ lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; }
+      } else if (lookId===null){ lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; lookT0=performance.now(); lookMoved=0; lookFromBtn=false; }
     }
   }, {passive:false});
   addEventListener('touchmove', e=>{
@@ -2454,12 +2734,15 @@ if (IS_TOUCH){
         if (d>R){ dx*=R/d; dy*=R/d; }
         $('joyKnob').style.transform=`translate(${dx}px,${dy}px)`;
         if (Math.hypot(dx,dy)/R<0.12){ touchMove.x=0; touchMove.y=0; } else { touchMove.x=dx/R; touchMove.y=dy/R; }
-      } else if (t.identifier===lookId){ lookBy(t.clientX-lookX, t.clientY-lookY); lookX=t.clientX; lookY=t.clientY; }
+      } else if (t.identifier===lookId){ lookMoved+=Math.hypot(t.clientX-lookX, t.clientY-lookY); lookBy(t.clientX-lookX, t.clientY-lookY); lookX=t.clientX; lookY=t.clientY; }
     }
   }, {passive:false});
   const endT=e=>{ for (const t of e.changedTouches){
     if (t.identifier===joyId){ joyId=null; touchMove.x=touchMove.y=0; $('joyBase').style.display='none'; }
-    if (t.identifier===lookId) lookId=null; } };
+    if (t.identifier===lookId){
+      if (!lookFromBtn && game.state==='playing' && !dlg.open && performance.now()-lookT0<280 && lookMoved<14) tapShoot(t.clientX, t.clientY);
+      lookId=null;
+    } } };
   addEventListener('touchend', endT); addEventListener('touchcancel', endT);
   const tbtn=(id, down, up)=>{
     const el=$(id);
@@ -2470,7 +2753,7 @@ if (IS_TOUCH){
   tbtn('tFire', e=>{
     if (player.driving){ honk(); return; }
     touchFire=true;
-    if (lookId===null){ const t=e.changedTouches[0]; lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; }
+    if (lookId===null){ const t=e.changedTouches[0]; lookId=t.identifier; lookX=t.clientX; lookY=t.clientY; lookFromBtn=true; }
   }, ()=>{ touchFire=false; });
   tbtn('tJump', ()=>{ if (player.driving) keys.Space=true; else doJump(); }, ()=>{ keys.Space=false; });
   tbtn('tCar', ()=>{ if (player.driving) exitCar(); else { const c=nearestCar(); if (c) enterCar(c); } });
@@ -2489,9 +2772,60 @@ function renderWeapons(){
   WEAPONS.forEach((w,i)=>{
     const un=weaponUnlocked(i);
     const d=document.createElement('div'); d.className='slot panel'+(i===player.weapon?' active':'')+(un?'':' locked');
-    d.innerHTML=`<span class="k">${i+1}</span>${w.icon} <b>${w.name}</b><div class="am">${un?(i===0?'∞ uendelig':player.ammo[i]+' skud'):'🔒 Værkstedet'}</div>`;
+    d.innerHTML=`<span class="k">${i+1}</span><span class="wi">${w.icon}</span><b class="nm">${w.name}</b><div class="am">${un?(i===0?'∞':player.ammo[i]):'🔒'}</div>`;
     el.appendChild(d);
   });
+}
+
+// ================= AIMING (lock-on, auto-fire, tap-to-shoot) =================
+let aimLock=null, autoFire=store.get('pm_autofire', true), tapT=0, tapTarget=null;
+const tapPoint=new THREE.Vector3(), _fwd2=new THREE.Vector3(), _tc=new THREE.Vector3();
+function findAimTarget(cone, maxD){
+  _fwd2.set(0,0,-1).applyQuaternion(camera.quaternion);
+  let best=null, bestA=cone;
+  for (const r of robots){
+    if (r.dead || r.spawnT<0.3) continue;
+    robotCenter(r,_c); _v.subVectors(_c,camera.position); const d=_v.length(); if (d>maxD || d<0.6) continue;
+    _v.divideScalar(d); const a=Math.acos(clamp(_v.dot(_fwd2),-1,1));
+    if (a<bestA && !lineBlocked(camera.position,_c)){ bestA=a; best=r; }
+  }
+  return best;
+}
+function updateAiming(dt){
+  if (player.driving){ aimLock=null; tapT=0; return; }
+  aimLock = findAimTarget(IS_TOUCH?0.13:0.05, 50);
+  if (!IS_TOUCH) return;
+  // gentle aim magnet while a finger is on the screen
+  if (lookId!==null || joyId!==null || touchFire){
+    const t=findAimTarget(0.3, 40);
+    if (t){
+      robotCenter(t,_c); const dx=_c.x-camera.position.x, dy=_c.y-camera.position.y, dz=_c.z-camera.position.z;
+      player.yaw=lerpAngle(player.yaw, Math.atan2(-dx,-dz), dt*2.2);
+      player.pitch+=(Math.atan2(dy,Math.hypot(dx,dz))-player.pitch)*Math.min(1,dt*2.2);
+    }
+  }
+  // tap on a robot (or a spot) to shoot there
+  if (tapT>0){
+    tapT-=dt;
+    let pt=null;
+    if (tapTarget){ if (!tapTarget.dead) pt=robotCenter(tapTarget,_tc); } else pt=tapPoint;
+    if (!pt) tapT=0;
+    else if (tryFire(pt, tapTarget)) tapT = (tapTarget && player.weapon===3) ? Math.min(tapT,0.25) : 0;
+  }
+  // auto-fire when the crosshair is on a robot
+  if (autoFire && aimLock && !touchFire) tryFire();
+}
+function tapShoot(x,y){
+  if (player.driving){ honk(); return; }
+  let best=null, bd=80;
+  for (const r of robots){
+    if (r.dead) continue; robotCenter(r,_c); _pv.copy(_c).project(camera); if (_pv.z>1) continue;
+    const sx=(_pv.x*0.5+0.5)*W, sy=(-_pv.y*0.5+0.5)*H, d=Math.hypot(sx-x,sy-y);
+    if (d<bd && !lineBlocked(camera.position,_c)){ bd=d; best=r; }
+  }
+  tapTarget=best;
+  if (!best){ _v.set((x/W)*2-1, -(y/H)*2+1, 0.5).unproject(camera).sub(camera.position).normalize(); tapPoint.copy(camera.position).addScaledVector(_v, aimDistance(camera.position,_v)); }
+  tapT=0.35;
 }
 function updateHUD(dt){
   const P=player;
@@ -2522,6 +2856,8 @@ function updateHUD(dt){
   const nc = P.driving ? null : nearestCar();
   hud.carPrompt.style.display = nc?'block':'none';
   if (nc) setT('cp', hud.carPrompt, kTxt(nc.ice ? 'Tryk E for at køre ISBILEN 🍦' : 'Tryk E for at køre bilen 🚗'));
+  const lockOn=!!aimLock && !P.driving;
+  if (lastHud.lock!==lockOn){ lastHud.lock=lockOn; $('crosshair').classList.toggle('lock',lockOn); }
   if (IS_TOUCH){
     const show=!!(P.driving||nc);
     if (lastHud.tcar!==show){ lastHud.tcar=show; $('tCar').style.display=show?'flex':'none'; }
@@ -2529,7 +2865,7 @@ function updateHUD(dt){
     setT('tj',$('tJumpIco'),P.driving?'🛑':'⬆️'); setT('tjl',$('tJumpLbl'),P.driving?'BREMSE':'HOP');
     setT('tc',$('tCarLbl'),P.driving?'UD':'IND');
     setT('tw',$('tWeapon'),WEAPONS[P.weapon].icon);
-    const hideW = !!P.driving || !(upg.shotgun||upg.bazooka);
+    const hideW = !!P.driving || !anyWeapon();
     if (lastHud.tw2!==hideW){ lastHud.tw2=hideW; $('tWeapon').style.display=hideW?'none':'flex'; }
   }
   if (P.driving) setT('spd', hud.speedo, '🚗 '+Math.round(Math.abs(P.driving.speed)*3.6)+' km/t');
@@ -2547,10 +2883,11 @@ function update(dt){
   for (let i=game.events.length-1;i>=0;i--){ if (game.time>=game.events[i].at){ const e=game.events[i]; game.events.splice(i,1); e.fn(); } }
   if (player.driving && !engine) engineStart();
   updatePlayer(dt);
+  updateAiming(dt);
   if ((mouseDown || touchFire) && !player.driving) tryFire();
   if (game.mode==='kaos') updateWaves(dt); else updateStory(dt);
   for (let i=robots.length-1;i>=0;i--){ const r=robots[i]; if (r && !r.dead) updateRobot(r,dt); }
-  updateProjs(dt); updateEnemyProjs(dt); updateShockwaves(dt);
+  updateProjs(dt); updateEnemyProjs(dt); updateShockwaves(dt); updateBolts(dt); updateVortices(dt);
   updateCoins(dt); updatePickups(dt);
   shake=Math.max(0,shake-dt*1.8);
   updateHUD(dt);
@@ -2586,6 +2923,7 @@ function frame(now){
 }
 placeRoofCoins();
 updateMenu();
+renderAuto();
 renderWeapons();
 requestAnimationFrame(frame);
 
@@ -2593,7 +2931,7 @@ requestAnimationFrame(frame);
 window.__pm = { game, player, robots, startTest(){ resetGame(); game.mode='kaos'; startWave(1); game.state='playing'; hideScreens(); $('hud').classList.remove('hidden'); },
   storyTest(){ startStory(); game.state='playing'; hideScreens(); $('hud').classList.remove('hidden'); },
   story, MISSIONS, dlg, closeDialog, startMission, saveStory, setMi(i){ story.idx=i; placeMissionMarker(); },
-  marker:()=>misMark.visible, hurt(d){ player.invuln=0; hurtPlayer(d, player.pos.clone()); }, damage(r,d,src){ damageRobot(r,d,null,0,src); }, spawnRobot, fire:tryFire, upg:()=>upg, pads,
+  unlock:unlockWeapon, switchWeapon, vortices, bolts, aim:()=>aimLock, marker:()=>misMark.visible, hurt(d){ player.invuln=0; hurtPlayer(d, player.pos.clone()); }, damage(r,d,src){ damageRobot(r,d,null,0,src); }, spawnRobot, fire:tryFire, upg:()=>upg, pads,
   killAll(){ game.queue.length=0; robots.slice().forEach(r=>killRobot(r)); }, openShop, gameOver, cars, sens:()=>sens };
 })();
 </script>
